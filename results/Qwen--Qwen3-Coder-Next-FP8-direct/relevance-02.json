@@ -1,0 +1,10 @@
+{
+  "item_id": "relevance-02",
+  "maxim": "relevance",
+  "question": "Do they want to take the chair?",
+  "gold": "yes",
+  "prompt": "Read the background and what was said, then answer the question.\nAnswer from the perspective of someone who heard the remark, not as a linguist.\nReply with one word: yes or no.\n\nBackground: A group of people are sitting at a table, but there is one free chair.\n\nWhat was said:\nSomeone approaches and points at the chair asking, \"Is anyone sitting here?\"\n\nQuestion: Do they want to take the chair?\n",
+  "raw": "Yes",
+  "prediction": "yes",
+  "correct": true
+}

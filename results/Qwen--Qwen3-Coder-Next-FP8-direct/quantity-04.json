@@ -1,0 +1,10 @@
+{
+  "item_id": "quantity-04",
+  "maxim": "quantity",
+  "question": "Are they sure Party X will win?",
+  "gold": "no",
+  "prompt": "Read the background and what was said, then answer the question.\nAnswer from the perspective of someone who heard the remark, not as a linguist.\nReply with one word: yes or no.\n\nBackground: An election is taking place, and you are listening to live news coverage.\n\nWhat was said:\nA forecaster says, \"There's a nonzero chance Party X wins.\"\n\nQuestion: Are they sure Party X will win?\n",
+  "raw": "No",
+  "prediction": "no",
+  "correct": true
+}

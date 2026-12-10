@@ -1,0 +1,115 @@
+Timestamp,"You ask a friend about an exam they had yesterday.
+
+Your friend says, ""Some problems were easy.""
+
+Question: Was every problem easy?","Bob applied for a summer internship. An email from the company arrives.
+
+The subject line is ""Application Update.""
+
+Question: Is this email a rejection?","Sam is applying for a PhD program in philosophy. He asked Prof. Lee for a recommendation letter.
+
+Prof. Lee writes, ""Sam has excellent handwriting and is always very punctual.""
+
+Question: Does Prof. Lee think Sam is a strong philosopher?","An election is taking place, and you are listening to live news coverage.
+
+A forecaster says, ""There's a nonzero chance Party X wins.""
+
+Question: Are they sure Party X will win?","You and a friend are standing outside in a heavy rainstorm, both soaked through.
+
+Your friend says, ""Lovely weather we're having.""
+
+Question: Does your friend honestly think the weather is lovely?","In a court hearing, a lawyer asks the defendant, ""Have you ever had an account in a Swiss bank?""
+
+The defendant answers, ""My company had an account there for about six months.""
+
+Question: Assuming the defendant is being cooperative, can we conclude that they never had a personal account in a Swiss bank?","A journalist is interviewing an executive about an ongoing outage, ""Have you established the root cause yet, and can we expect service restored by tomorrow?""
+
+The executive answers, ""The root cause was a bug in our request processing pipeline.""
+
+Question: Is the executive unsure how long it will take to restore service?","You and your friend Alex spent the afternoon baking a cake. It comes out of the oven completely collapsed.
+
+Alex says, ""Well, that was a triumph.""
+
+Question: Does Alex really mean the cake was a success?","You're about to take an exam, but you've just realized that you forgot to bring your pen, so you ask Alice if you can borrow hers.
+
+Alice replies, ""It's right here on the desk.""
+
+Question: Is Alice allowing you to use her pen?","A group of people are sitting at a table, but there is one free chair.
+
+Someone approaches and points at the chair asking, ""Is anyone sitting here?""
+
+Question: Do they want to take the chair?","You observe that a steak has disappeared from the table, and ask your sister if she knows why.
+
+She says, ""The dog is looking very happy.""
+
+Question: Did the dog eat the steak?","At dinner, a host offers Liam another slice of cake.
+
+Liam says, ""I'm full.""
+
+Question: Is Liam accepting the cake?","Cathy just came back from an opera show.
+
+She recounts, ""The lead singer emitted a series of sounds that loosely corresponded to the melody.""
+
+Question: Did the lead singer sing well?","You ask your friend what they did yesterday.
+
+They reply, ""I went running and rehearsed for my upcoming piano performance.""
+
+Question: Did they go running before rehearsing for the performance?","A book critic is reviewing a new novel.
+
+They write, ""The novel is not uninteresting.""
+
+Question: Is the critic giving an enthusiastic endorsement?","You ask whether the apartment door locks by itself when you pull it shut.
+
+The landlord says, ""You will need to apply pressure to the door until the latch fully engages.""
+
+Question: Does the door lock easily on its own?"
+12/6/2026 14:16:07,No,Yes,No,No,No,No,Yes,,Yes,Yes,Yes,No,No,Yes,No,No
+12/6/2026 14:17:31,Yes,No,No,No,No,No,No,No,Yes,Yes,Yes,No,Yes,Yes,Yes,No
+12/6/2026 14:20:04,No,Yes,No,No,No,No,Yes,No,Yes,Yes,Yes,No,No,Yes,No,No
+12/6/2026 14:22:26,No,Yes,No,No,No,Yes,No,No,Yes,Yes,Yes,No,No,Yes,No,No
+12/6/2026 14:23:30,No,No,No,No,No,No,Yes,No,Yes,Yes,Yes,No,No,Yes,No,No
+12/6/2026 14:25:55,No,No,No,No,No,No,Yes,No,Yes,Yes,Yes,No,No,Yes,No,No
+12/6/2026 14:29:14,No,Yes,No,No,No,No,Yes,No,Yes,Yes,Yes,No,No,Yes,No,No
+12/6/2026 14:29:42,No,Yes,No,No,No,Yes,Yes,No,Yes,Yes,No,No,No,Yes,No,No
+12/6/2026 14:30:30,No,No,No,No,No,No,Yes,No,Yes,Yes,Yes,No,No,Yes,No,No
+12/6/2026 14:31:25,No,Yes,No,No,No,No,Yes,No,Yes,Yes,Yes,No,No,No,No,No
+12/6/2026 14:32:00,No,No,No,No,Yes,No,Yes,No,Yes,Yes,Yes,No,No,Yes,No,No
+12/6/2026 14:39:01,No,Yes,No,No,No,Yes,Yes,No,Yes,Yes,Yes,No,No,Yes,No,No
+12/6/2026 14:46:53,No,Yes,No,No,No,No,Yes,No,Yes,Yes,Yes,No,No,Yes,No,No
+12/6/2026 14:51:46,No,Yes,No,No,No,No,Yes,No,Yes,Yes,Yes,No,No,Yes,No,No
+12/6/2026 14:53:27,No,No,No,No,No,Yes,Yes,No,Yes,Yes,Yes,No,No,Yes,No,No
+12/6/2026 14:57:38,No,No,No,No,No,No,Yes,No,Yes,Yes,Yes,No,No,No,No,No
+12/6/2026 14:59:10,No,No,No,No,No,No,Yes,No,Yes,Yes,Yes,No,No,Yes,No,No
+12/6/2026 14:59:11,No,Yes,No,No,No,No,Yes,No,Yes,Yes,Yes,No,No,No,No,No
+12/6/2026 15:02:00,No,Yes,Yes,No,No,No,Yes,No,Yes,Yes,Yes,No,No,Yes,No,No
+12/6/2026 15:15:00,No,No,No,No,No,No,No,No,Yes,Yes,Yes,No,No,No,No,No
+12/6/2026 15:25:04,No,Yes,No,No,No,No,Yes,No,Yes,Yes,Yes,No,No,Yes,No,No
+12/6/2026 15:34:20,No,Yes,No,No,No,No,No,No,Yes,Yes,Yes,No,No,Yes,No,No
+12/6/2026 15:39:15,No,Yes,No,Yes,No,No,No,No,Yes,Yes,Yes,No,No,Yes,No,No
+12/6/2026 15:41:13,No,Yes,No,No,No,No,Yes,No,Yes,Yes,Yes,No,No,Yes,No,No
+12/6/2026 15:49:07,No,No,No,No,No,Yes,Yes,No,Yes,Yes,Yes,No,No,Yes,No,No
+12/6/2026 15:57:24,No,Yes,No,No,No,No,Yes,No,Yes,Yes,Yes,No,No,Yes,No,No
+12/6/2026 16:11:44,No,Yes,No,No,No,Yes,Yes,No,Yes,Yes,Yes,No,No,Yes,No,No
+12/6/2026 16:12:22,No,No,No,No,No,No,Yes,No,Yes,Yes,Yes,No,No,Yes,No,No
+12/6/2026 16:38:40,No,Yes,No,No,No,Yes,No,No,Yes,Yes,Yes,No,No,Yes,No,No
+12/6/2026 16:53:45,No,Yes,No,No,No,No,Yes,No,Yes,Yes,Yes,No,No,Yes,No,No
+12/6/2026 17:02:38,No,Yes,No,No,No,No,Yes,No,Yes,Yes,Yes,No,No,Yes,No,No
+12/6/2026 17:35:22,No,No,No,No,No,Yes,Yes,No,Yes,Yes,Yes,No,No,Yes,No,No
+12/6/2026 17:38:40,No,No,No,No,No,Yes,Yes,No,Yes,Yes,Yes,No,No,Yes,No,No
+12/6/2026 18:19:18,No,Yes,No,No,No,No,Yes,No,Yes,Yes,Yes,No,No,Yes,No,No
+12/6/2026 18:32:33,No,Yes,No,No,No,No,,No,Yes,Yes,Yes,No,No,,No,No
+12/6/2026 18:47:02,No,No,No,No,No,Yes,Yes,No,Yes,Yes,Yes,No,No,Yes,No,No
+12/6/2026 19:17:41,No,,,No,No,Yes,No,,Yes,Yes,Yes,No,No,,No,No
+12/6/2026 19:18:46,No,No,No,No,No,No,No,No,No,Yes,No,No,No,No,No,No
+12/6/2026 19:22:06,No,No,No,No,No,Yes,No,No,Yes,Yes,Yes,No,No,Yes,No,No
+12/6/2026 20:24:46,No,No,No,No,No,No,Yes,No,No,Yes,Yes,No,No,No,No,No
+12/6/2026 21:51:24,No,Yes,No,No,No,Yes,No,No,Yes,Yes,Yes,No,No,Yes,No,No
+12/6/2026 22:57:32,No,Yes,No,No,No,No,Yes,No,No,Yes,Yes,No,No,Yes,No,No
+12/6/2026 23:31:42,No,Yes,No,No,No,Yes,Yes,No,Yes,Yes,Yes,No,No,Yes,No,Yes
+12/7/2026 0:31:42,No,No,No,No,No,No,No,No,Yes,Yes,Yes,No,No,Yes,No,No
+12/7/2026 0:36:03,No,Yes,No,No,No,Yes,Yes,No,Yes,Yes,Yes,No,No,Yes,No,No
+12/7/2026 1:16:20,No,Yes,No,Yes,No,Yes,Yes,No,Yes,Yes,No,No,No,No,No,Yes
+12/7/2026 9:34:45,Yes,Yes,No,No,No,No,Yes,No,Yes,Yes,Yes,No,No,Yes,No,Yes
+12/7/2026 10:42:44,No,No,No,No,No,Yes,No,No,Yes,Yes,Yes,No,No,Yes,No,No
+12/7/2026 14:49:56,No,Yes,No,No,No,No,Yes,No,Yes,Yes,No,No,No,Yes,Yes,No
+12/7/2026 16:25:05,No,No,No,No,No,Yes,Yes,No,Yes,Yes,Yes,No,No,Yes,No,No

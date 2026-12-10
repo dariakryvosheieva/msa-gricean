@@ -1,0 +1,42 @@
+{
+  "item_id": "relevance-03",
+  "maxim": "relevance",
+  "participant": 0,
+  "gold": "yes",
+  "parse": "<START_LANGUAGE_TO_WEBPPL_CODE>\n// CONDITIONS\n// She says, \"The dog is looking very happy.\"\ncondition(says({speaker: 'sister', content: {subject: 'dog', apparent_emotion: 'very happy'}}))\n\n// QUERIES\n// Query 1: Did the dog eat the steak?\nate({eater: 'dog', food: 'steak'})\n<END_LANGUAGE_TO_WEBPPL_CODE>",
+  "informal_scores": [
+    9.0,
+    8.0,
+    8.0,
+    8.0,
+    8.0,
+    8.0,
+    8.0,
+    8.0
+  ],
+  "informal": "<START_SCRATCHPAD>\nA steak was on the table and is now missing. Model the interval between those observations as one episode. The possible explanations include the dog eating the steak, someone eating it or putting it away, and the steak being moved or dropped without being eaten. The dog is more likely to eat it if the dog is present, can reach the steak, and has an opportunity while nobody is watching. A person can also give the steak to the dog, so eating it does not necessarily mean the dog took it from the table. Condition on the steak being missing before using the sister\u2019s reply as additional evidence.\n\nEating a steak can make a dog look very happy shortly afterward, but the dog can look happy for unrelated reasons, such as play, attention, or another treat. Conversely, a dog that ate the steak might show no obvious signs of happiness. The dog\u2019s apparent mood depends on what happened and how much time has elapsed (measured in minutes), as well as its baseline temperament. The sister\u2019s perception depends on the dog\u2019s visible behavior and whether she had a chance to observe it.\n\nThe sister\u2019s reply is evidence not just about the dog\u2019s mood but also about what she finds relevant. When asked why food disappeared, she is more likely to mention a happy-looking dog if she suspects the dog ate it than if she thinks the dog\u2019s mood is unrelated. Her suspicion can come from the same behavior she reports, from knowing the dog had access, or from having seen what happened. The model should not count her suspicion and the reported mood as independent clues. If she witnessed the dog eating the steak, she might answer directly instead; the indirect reply is not equivalent to eyewitness testimony.\n\nFor an illustrative starting model, among comparable episodes in which a steak goes missing, assign a 30% prior probability that the dog ate it, averaged over unknown access and supervision. Within a few minutes, let the dog look very happy in 65% of episodes where it ate the steak and 25% where it did not. If the sister notices that behavior, she might give this particular reply in 70% of cases where she suspects the dog but did not witness the event, versus 15% where she does not suspect it. These are modeling assumptions, not measured frequencies. The query is the posterior probability that the dog ate the steak given both the disappearance and the reply; the reply can raise that probability without settling the question.\n\n<START_CONCEPT_TRACE>\n- episode_context: Food and its initial location, elapsed time, dog presence and temperament, supervision, and the sister\u2019s opportunities to observe.\n- dog_access: Whether the dog can reach the food or is given it.\n  - depends on: episode_context\n- disappearance_cause: What happened to the food, including the possibility that it remained in place.\n  - depends on: episode_context, dog_access\n- steak_missing: Whether the steak is no longer on the table.\n  - depends on: disappearance_cause\n- ate(eater, food): Whether the specified eater consumed the specified food.\n  - depends on: disappearance_cause\n- apparent_dog_emotion: How the dog looks, including whether it looks very happy.\n  - depends on: ate, episode_context\n- sister_observations: Whether the sister noticed the dog\u2019s behavior, knew about its access, or witnessed what happened.\n  - depends on: episode_context, dog_access, disappearance_cause, apparent_dog_emotion\n- sister_suspicion: What the sister thinks explains the disappearance.\n  - depends on: sister_observations, steak_missing\n- says(speaker, content): Whether the speaker gives the specified reply when asked about the disappearance.\n  - depends on: steak_missing, sister_observations, sister_suspicion\n<END_CONCEPT_TRACE>\n<END_SCRATCHPAD>",
+  "program_attempts": [
+    {
+      "ok": true,
+      "attempt": 0
+    }
+  ],
+  "program": "var model = function() {\n  // The steak started on the table. Since it is already known to be missing,\n  // draw from a prior over missing-steak episodes, not all table episodes.\n  // Probabilities are illustrative assumptions, not measured frequencies.\n  var episode_context = {\n    food: 'steak',\n    initial_location: 'table',\n    elapsed_minutes: uniform(0, 20), // Minutes since the steak disappeared.\n    dog_present: flip(0.85),\n    cheerful_temperament: flip(0.5),\n    table_unwatched: flip(0.6),\n    sister_nearby: flip(0.65)\n  };\n\n  var dog_access = episode_context.dog_present &&\n    flip(episode_context.table_unwatched ? 0.65 : 0.25);\n  // Access includes either reaching the steak or being given it.\n  // Among missing-steak episodes, these values give a dog-eating prior\n  // of about 30% after averaging over access.\n  var disappearance_cause = dog_access && flip(0.72)\n    ? 'dog ate it'\n    : categorical({\n        ps: [0.5, 0.35, 0.15],\n        vs: ['person ate it', 'person put it away', 'moved or dropped']\n      });\n\n  var steak_missing = disappearance_cause !== 'remained on table';\n\n  var ate = function(args) {\n    return args.food === episode_context.food &&\n      ((args.eater === 'dog' && disappearance_cause === 'dog ate it') ||\n       (args.eater === 'person' && disappearance_cause === 'person ate it'));\n  };\n\n  // A steak meal adds a temporary boost to the chance of looking very happy.\n  // The baseline averages 25%; immediately after eating, it averages 65%.\n  var baseline_happiness = episode_context.cheerful_temperament ? 0.35 : 0.15;\n  var meal_boost = ate({eater: 'dog', food: 'steak'})\n    ? 0.40 * Math.exp(-episode_context.elapsed_minutes / 15)\n    : 0;\n  var apparent_dog_emotion = flip(baseline_happiness + meal_boost)\n    ? 'very happy'\n    : 'not very happy';\n\n  var sister_observations = {\n    noticed_mood: episode_context.dog_present &&\n      flip(episode_context.sister_nearby ? 0.9 : 0.35),\n    knows_dog_had_access: dog_access &&\n      flip(episode_context.sister_nearby ? 0.75 : 0.25),\n    witnessed_disappearance: episode_context.sister_nearby &&\n      flip(episode_context.table_unwatched ? 0.03 : 0.20)\n  };\n\n  var noticed_happy_dog = sister_observations.noticed_mood &&\n    apparent_dog_emotion === 'very happy';\n\n  // The same noticed behavior informs both suspicion and what she can report.\n  var sister_suspicion = steak_missing &&\n    (sister_observations.witnessed_disappearance\n      ? ate({eater: 'dog', food: 'steak'})\n      : flip(0.10 + (noticed_happy_dog ? 0.30 : 0) +\n             (sister_observations.knows_dog_had_access ? 0.35 : 0)));\n\n  var says = mem(function(args) {\n    return args.speaker === 'sister' &&\n      args.content.subject === 'dog' &&\n      args.content.apparent_emotion === 'very happy' &&\n      steak_missing && noticed_happy_dog &&\n      flip(sister_observations.witnessed_disappearance\n        // Witnesses are more likely to explain directly.\n        ? (sister_suspicion ? 0.10 : 0.02)\n        : (sister_suspicion ? 0.70 : 0.15));\n  });\n\n  // CONDITIONS\n  // She says, \"The dog is looking very happy.\"\n  condition(says({speaker: 'sister', content: {subject: 'dog', apparent_emotion: 'very happy'}}));\n\n  // QUERIES\n  // Query 1: Did the dog eat the steak?\n  return {query1: ate({eater: 'dog', food: 'steak'})};\n};\n\n// The posterior mass on {query1: true} answers the question.",
+  "posterior": [
+    {
+      "value": {
+        "query1": false
+      },
+      "prob": 0.42200000000000004
+    },
+    {
+      "value": {
+        "query1": true
+      },
+      "prob": 0.578
+    }
+  ],
+  "p_yes": 0.578,
+  "prediction": "yes",
+  "correct": true
+}

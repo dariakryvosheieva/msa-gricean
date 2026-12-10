@@ -1,0 +1,184 @@
+{
+  "n_items": 16,
+  "item_ids": [
+    "clarity-01",
+    "clarity-02",
+    "clarity-03",
+    "clarity-04",
+    "quality-01",
+    "quality-02",
+    "quality-03",
+    "quality-04",
+    "quantity-01",
+    "quantity-02",
+    "quantity-03",
+    "quantity-04",
+    "relevance-01",
+    "relevance-02",
+    "relevance-03",
+    "relevance-04"
+  ],
+  "model_a": "Qwen/Qwen3-Coder-Next-FP8",
+  "model_b": "gpt-6.2-sol",
+  "seed": 0,
+  "n_bootstrap": 10000,
+  "n_permutations": 10000,
+  "contrasts": {
+    "architecture": "MSA minus direct, averaged across the two models",
+    "model": "Qwen/Qwen3-Coder-Next-FP8 minus gpt-6.2-sol, averaged across MSA and direct",
+    "interaction": "(MSA minus direct for Qwen/Qwen3-Coder-Next-FP8) minus (MSA minus direct for gpt-6.2-sol)"
+  },
+  "metrics": {
+    "majority_agreement": {
+      "cells": {
+        "msa": {
+          "Qwen/Qwen3-Coder-Next-FP8": 0.8125,
+          "gpt-6.2-sol": 0.875
+        },
+        "direct": {
+          "Qwen/Qwen3-Coder-Next-FP8": 0.875,
+          "gpt-6.2-sol": 0.875
+        }
+      },
+      "architecture": {
+        "estimate": -0.03125,
+        "ci_low": -0.125,
+        "ci_high": 0.0625,
+        "p": 1.0,
+        "p_method": "sign-flip",
+        "n_nonzero": 3
+      },
+      "model": {
+        "estimate": -0.03125,
+        "ci_low": -0.125,
+        "ci_high": 0.0625,
+        "p": 1.0,
+        "p_method": "sign-flip",
+        "n_nonzero": 3
+      },
+      "interaction": {
+        "estimate": -0.0625,
+        "ci_low": -0.25,
+        "ci_high": 0.125,
+        "p": 1.0,
+        "p_method": "sign-flip",
+        "n_nonzero": 3
+      }
+    },
+    "response_agreement": {
+      "cells": {
+        "msa": {
+          "Qwen/Qwen3-Coder-Next-FP8": 0.7944058248299319,
+          "gpt-6.2-sol": 0.874813988095238
+        },
+        "direct": {
+          "Qwen/Qwen3-Coder-Next-FP8": 0.874813988095238,
+          "gpt-6.2-sol": 0.874813988095238
+        }
+      },
+      "architecture": {
+        "estimate": -0.04020408163265306,
+        "ci_low": -0.11234502551020402,
+        "ci_high": 0.011479591836734693,
+        "p": 0.5,
+        "p_method": "sign-flip",
+        "n_nonzero": 3
+      },
+      "model": {
+        "estimate": -0.04020408163265306,
+        "ci_low": -0.11234502551020402,
+        "ci_high": 0.011479591836734693,
+        "p": 0.5,
+        "p_method": "sign-flip",
+        "n_nonzero": 3
+      },
+      "interaction": {
+        "estimate": -0.08040816326530612,
+        "ci_low": -0.22469005102040804,
+        "ci_high": 0.022959183673469385,
+        "p": 0.5,
+        "p_method": "sign-flip",
+        "n_nonzero": 3
+      }
+    },
+    "mean_wasserstein": {
+      "cells": {
+        "msa": {
+          "Qwen/Qwen3-Coder-Next-FP8": 0.22454315476190476,
+          "gpt-6.2-sol": 0.11554357993197278
+        },
+        "direct": {
+          "Qwen/Qwen3-Coder-Next-FP8": 0.12518601190476192,
+          "gpt-6.2-sol": 0.12518601190476192
+        }
+      },
+      "architecture": {
+        "estimate": 0.04485735544217685,
+        "ci_low": -0.055823580994897974,
+        "ci_high": 0.1280317283163264,
+        "p": 0.3792724609375,
+        "p_method": "sign-flip",
+        "n_nonzero": 15
+      },
+      "model": {
+        "estimate": 0.054499787414965986,
+        "ci_low": 0.01674869260204082,
+        "ci_high": 0.10311509885204082,
+        "p": 0.0089111328125,
+        "p_method": "sign-flip",
+        "n_nonzero": 15
+      },
+      "interaction": {
+        "estimate": 0.10899957482993197,
+        "ci_low": 0.03349738520408164,
+        "ci_high": 0.20623019770408163,
+        "p": 0.0089111328125,
+        "p_method": "sign-flip",
+        "n_nonzero": 15
+      }
+    },
+    "pearson_r": {
+      "scale": "fisher_z",
+      "n_bootstrap_valid": 9996,
+      "cells": {
+        "msa": {
+          "Qwen/Qwen3-Coder-Next-FP8": 0.6781814545951702,
+          "gpt-6.2-sol": 0.8725512299530875
+        },
+        "direct": {
+          "Qwen/Qwen3-Coder-Next-FP8": 0.8810318715187033,
+          "gpt-6.2-sol": 0.8810318715187033
+        }
+      },
+      "architecture": {
+        "estimate": -0.2956548845338991,
+        "ci_low": -1.7407115777719968,
+        "ci_high": 0.4652324524060899,
+        "p": 0.3020697930206979,
+        "p_method": "label-shuffle",
+        "n_valid_permutations": 10000
+      },
+      "model": {
+        "estimate": -0.25896610958797495,
+        "ci_low": -0.7935552522210712,
+        "ci_high": 2.205256230383701e-05,
+        "p": 0.055394460553944605,
+        "p_method": "label-shuffle",
+        "n_valid_permutations": 10000
+      },
+      "interaction": {
+        "estimate": -0.5179322191759497,
+        "ci_low": -1.587110504442142,
+        "ci_high": 4.410512460789606e-05,
+        "p": null,
+        "p_method": null
+      }
+    }
+  },
+  "directories": {
+    "msa/Qwen/Qwen3-Coder-Next-FP8": "results/Qwen--Qwen3-Coder-Next-FP8",
+    "direct/Qwen/Qwen3-Coder-Next-FP8": "results/Qwen--Qwen3-Coder-Next-FP8-direct",
+    "msa/gpt-6.2-sol": "results/gpt-6.2-sol",
+    "direct/gpt-6.2-sol": "results/gpt-6.2-sol-direct"
+  }
+}

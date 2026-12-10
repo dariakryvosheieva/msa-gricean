@@ -1,0 +1,42 @@
+{
+  "item_id": "quality-04",
+  "maxim": "quality",
+  "participant": 0,
+  "gold": "no",
+  "parse": "<START_LANGUAGE_TO_WEBPPL_CODE>\n// CONDITIONS\n// Alex says, \"Well, that was a triumph.\"\ncondition(said({speaker: 'alex', utterance: 'Well, that was a triumph.', referent: 'cake'}))\n\n// QUERIES\n// Query 1: Does Alex really mean the cake was a success?\nmeans({speaker: 'alex', utterance: 'Well, that was a triumph.', proposition: {event: 'baking the cake', outcome: 'success'}})\n<END_LANGUAGE_TO_WEBPPL_CODE>",
+  "informal_scores": [
+    9.0,
+    8.0,
+    8.0,
+    8.0,
+    8.0,
+    8.0,
+    7.0,
+    7.0
+  ],
+  "informal": "<START_SCRATCHPAD>\nThe speaker and listener are friends who spent the afternoon baking a cake together. The cake comes out of the oven completely collapsed. For an ordinary cake, a complete collapse is strong evidence that the baking attempt failed, and both people are likely to recognize it because they worked on the cake together and can see the result. The effort they put in also gives Alex a reason to make light of the disappointment.\n\nSeparate what Alex believes, what Alex intends to communicate, and what the words literally say. \u201cThat was a triumph\u201d literally praises the baking attempt. After a success, Alex might use it sincerely. After an obvious failure that both friends recognize, Alex might use the same words sarcastically to acknowledge the failure or get a laugh. \u201cWell\u201d can help signal a wry reaction, but is not decisive on its own. A sincere reading is still possible if Alex is judging success by a different criterion, such as having fun together, but that would not necessarily mean Alex thinks the cake itself turned out well.\n\nFor an illustrative model, Alex might judge an ordinary, completely collapsed cake a failure in 98 out of 100 comparable attempts. When Alex sees a failure and expects the listener to recognize it too, Alex might respond with ironic praise in 30 out of 100 such situations, with most other responses being direct comments or silence. After a perceived success, Alex might respond with sincere praise in 60 out of 100 situations. These are assumptions, not measured frequencies. Within each response type, the exact wording is one of several possible phrasings. Conditioning on the observed remark and its cake referent favors an ironic reading: Alex probably does not mean the cake was a success.\n\n<START_CONCEPT_TRACE>\n- baking_context: the joint baking attempt, the friendship, and the expected result for an ordinary cake\n- visible_cake_result: the cake's observable condition on leaving the oven\n- speaker_outcome_judgment\n  - depends on: baking_context, visible_cake_result\n- expected_shared_understanding\n  - depends on: baking_context, visible_cake_result, speaker_outcome_judgment\n- communicative_intent: sincere praise, ironic acknowledgment of failure, or another response\n  - depends on: baking_context, speaker_outcome_judgment, expected_shared_understanding\n- utterance_and_referent\n  - depends on: baking_context, communicative_intent, expected_shared_understanding\n- said: whether the speaker produced the specified utterance about the specified referent\n  - depends on: utterance_and_referent\n- means: whether the speaker intended the specified utterance to communicate the queried proposition\n  - depends on: communicative_intent, utterance_and_referent\n<END_CONCEPT_TRACE>\n<END_SCRATCHPAD>",
+  "program_attempts": [
+    {
+      "ok": true,
+      "attempt": 0
+    }
+  ],
+  "program": "var model = function() {\n  var baking_context = {\n    friends: true,\n    baked_together: true,\n    ordinary_cake: true\n  };\n  var visible_cake_result = {completely_collapsed: true};\n\n  // All flip parameters are unitless probabilities, not measured frequencies.\n  var speaker_outcome_judgment = mem(function(speaker_id) {\n    var success_probability =\n      baking_context.ordinary_cake && visible_cake_result.completely_collapsed\n        ? 0.02 : 0.80;\n    return flip(success_probability) ? 'success' : 'failure';\n  });\n\n  var expected_shared_understanding = mem(function(speaker_id) {\n    var obvious_shared_failure =\n      baking_context.friends && baking_context.baked_together &&\n      visible_cake_result.completely_collapsed &&\n      speaker_outcome_judgment(speaker_id) === 'failure';\n    return flip(obvious_shared_failure ? 0.98 : 0.50);\n  });\n\n  var communicative_intent = mem(function(speaker_id) {\n    var judgment = speaker_outcome_judgment(speaker_id);\n    var shared = expected_shared_understanding(speaker_id);\n    return judgment === 'success'\n      ? (flip(0.60) ? 'sincere_cake_praise' : 'other')\n      : (flip(shared && baking_context.friends ? 0.30 : 0.03)\n         ? 'ironic_failure_acknowledgment'\n         : (flip(0.02) ? 'praise_shared_afternoon' : 'other'));\n  });\n\n  var utterance_and_referent = mem(function(speaker_id) {\n    var intent = communicative_intent(speaker_id);\n    var shared = expected_shared_understanding(speaker_id);\n    var wording_probability =\n      intent === 'ironic_failure_acknowledgment' ? (shared ? 0.35 : 0.15) :\n      intent === 'sincere_cake_praise' ? 0.20 :\n      intent === 'praise_shared_afternoon' && baking_context.baked_together\n        ? 0.10 : 0;\n    var uses_exact_wording = flip(wording_probability);\n    return {\n      utterance: uses_exact_wording ? 'Well, that was a triumph.' : 'other',\n      referent: intent === 'praise_shared_afternoon' ? 'afternoon' : 'cake'\n    };\n  });\n\n  var said = function(args) {\n    var remark = utterance_and_referent(args.speaker);\n    return remark.utterance === args.utterance &&\n           remark.referent === args.referent;\n  };\n\n  var means = function(args) {\n    return said({speaker: args.speaker, utterance: args.utterance, referent: 'cake'}) &&\n           args.proposition.event === 'baking the cake' &&\n           args.proposition.outcome === 'success' &&\n           communicative_intent(args.speaker) === 'sincere_cake_praise';\n  };\n\n  // CONDITIONS\n  // Alex says, \"Well, that was a triumph.\"\n  condition(said({speaker: 'alex', utterance: 'Well, that was a triumph.', referent: 'cake'}))\n\n  // QUERIES\n  // Query 1: Does Alex really mean the cake was a success?\n  return {\n    query1: means({speaker: 'alex', utterance: 'Well, that was a triumph.', proposition: {event: 'baking the cake', outcome: 'success'}})\n  };\n};\n\n// The posterior mass on query1: true is about 2.3% under these assumptions.",
+  "posterior": [
+    {
+      "value": {
+        "query1": false
+      },
+      "prob": 0.976
+    },
+    {
+      "value": {
+        "query1": true
+      },
+      "prob": 0.023999999999999997
+    }
+  ],
+  "p_yes": 0.023999999999999997,
+  "prediction": "no",
+  "correct": true
+}

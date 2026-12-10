@@ -1,0 +1,36 @@
+{
+  "item_id": "quantity-04",
+  "maxim": "quantity",
+  "participant": 0,
+  "gold": "no",
+  "parse": "<START_LANGUAGE_TO_WEBPPL_CODE>\n// CONDITIONS\n// A forecaster says, \"There's a nonzero chance Party X wins.\"\ncondition(says_win_chance_is_nonzero({speaker: 'forecaster', party: 'party_x'}));\n\n// QUERIES\n// Query 1: Are they sure Party X will win?\nis_certain_of_win({speaker: 'forecaster', party: 'party_x'})\n<END_LANGUAGE_TO_WEBPPL_CODE>",
+  "informal_scores": [
+    8.0,
+    8.0,
+    8.0,
+    8.0,
+    8.0,
+    7.0,
+    7.0,
+    7.0
+  ],
+  "informal": "<START_SCRATCHPAD>\nDuring live election coverage, a forecaster uses the evidence available at the time to form a subjective probability that a party will win. This probability ranges from 0 to 1 (0% to 100%). Model it as usually falling strictly between 0 and 1, with a small but nonzero prior probability at each endpoint so that outright certainty and impossibility are both possible.\n\nThe forecaster\u2019s wording depends on that belief. Assuming truthful speech, they never say a party has a \u201cnonzero chance\u201d if they assign its victory probability 0. They may use that wording when the probability is strictly between 0 and 1. At probability 1, the statement is still literally true, but the forecaster would usually use stronger wording. For example, an illustrative model could give this phrasing a 20% chance under uncertainty and a 1% chance under certainty, conditional on the forecaster discussing the party\u2019s prospects.\n\nThe listener observes the wording, not the forecaster\u2019s probability or the election result. Being sure means assigning victory probability 1. The statement indicates that the forecaster considers a win possible and suggests they are not sure, but it does not logically rule out certainty.\n\n<START_CONCEPT_TRACE>\n- available_election_evidence\n- subjective_win_probability\n  - depends on: available_election_evidence\n- says_win_chance_is_nonzero\n  - depends on: subjective_win_probability\n- is_certain_of_win\n  - depends on: subjective_win_probability\n<END_CONCEPT_TRACE>\n<END_SCRATCHPAD>",
+  "program_attempts": [
+    {
+      "ok": true,
+      "attempt": 0
+    }
+  ],
+  "program": "var model = function() {\n  // Model the evidence available during live coverage as usually inconclusive.\n  // Illustrative prior: 1% probability for each conclusive evidence state.\n  var available_election_evidence = mem(function(speaker, party) {\n    return categorical({\n      ps: [0.01, 0.98, 0.01],\n      vs: ['rules_out_win', 'inconclusive', 'guarantees_win']\n    });\n  });\n\n  // Subjective win probability, on a 0\u20131 scale (0%\u2013100%).\n  var subjective_win_probability = mem(function(speaker, party) {\n    var evidence = available_election_evidence(speaker, party);\n    return evidence === 'rules_out_win' ? 0 :\n           evidence === 'guarantees_win' ? 1 : uniform(0, 1);\n  });\n\n  // Given that the forecaster is discussing the party's prospects,\n  // this wording is less likely under certainty than under uncertainty.\n  var says_win_chance_is_nonzero = mem(function(args) {\n    var p = subjective_win_probability(args.speaker, args.party);\n    var wording_probability = p === 0 ? 0 : p === 1 ? 0.01 : 0.20;\n    return flip(wording_probability);\n  });\n\n  var is_certain_of_win = function(args) {\n    return subjective_win_probability(args.speaker, args.party) === 1;\n  };\n\n  // CONDITIONS\n  // A forecaster says, \"There's a nonzero chance Party X wins.\"\n  condition(says_win_chance_is_nonzero({speaker: 'forecaster', party: 'party_x'}));\n\n  // QUERIES\n  // Query 1: Are they sure Party X will win?\n  return {\n    query1: is_certain_of_win({speaker: 'forecaster', party: 'party_x'})\n  };\n};\n\n// Under these assumptions, query1 is true with probability about 0.051%.\n// The wording strongly suggests uncertainty but does not rule out certainty.",
+  "posterior": [
+    {
+      "value": {
+        "query1": false
+      },
+      "prob": 1
+    }
+  ],
+  "p_yes": 0.0,
+  "prediction": "no",
+  "correct": true
+}

@@ -1,0 +1,47 @@
+{
+  "item_id": "relevance-03",
+  "maxim": "relevance",
+  "participant": 0,
+  "gold": "yes",
+  "parse": "<START_LANGUAGE_TO_WEBPPL_CODE>\n// She says, \"The dog is looking very happy.\"\ncondition(dog_is_happy())\n\n// Query 1: Did the dog eat the steak?\ndid_dog_eat_steak()\n<END_LANGUAGE_TO_WEBPPL_CODE>",
+  "informal_scores": [
+    7.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    3.0,
+    2.0,
+    2.0
+  ],
+  "informal": "<START_SCRATCHPAD>\nWe are modeling a scenario where a steak has disappeared from the table, and the sister reports that \"The dog is looking very happy.\" We want to infer whether the dog ate the steak.\n\nKey causal structure:\n- The steak disappearing is an event that needs to be explained.\n- Possible causes: the dog ate it, someone else ate it (e.g., sister, another person), it was accidentally knocked off, etc.\n- The dog eating the steak is a plausible cause of the steak disappearing.\n- If the dog ate the steak, that could plausibly make the dog happy (since dogs often enjoy eating meat).\n- However, the dog could be happy for other reasons (e.g., got a treat, played fetch, sees owner, etc.).\n- The sister's statement is a report of her observation about the dog's state. We assume she is telling the truth unless there's reason to suspect deception.\n\nWe need to model:\n- Whether the dog ate the steak (binary latent variable).\n- Whether the dog is happy (depends on whether it ate the steak, and possibly other causes).\n- The steak disappearing (depends on whether the dog ate it, or other causes).\n- The sister's report (depends on the dog's actual happiness, possibly with some noise or misobservation).\n\nAssumptions:\n- Prior probability that the dog ate the steak is low to moderate (steaks don\u2019t vanish often due to dogs).\n- Dogs are more likely to be happy if they ate a steak than if they didn\u2019t.\n- The steak disappearing can have multiple causes, but dog eating it is one of them.\n- The sister\u2019s statement is mostly reliable (she\u2019s not lying, but might misinterpret dog\u2019s emotion).\n\nLet\u2019s define:\n- `steak_disappeared`: base event; we condition on this being true.\n- `dog_ate_steak`: latent cause of steak disappearance.\n- `dog_happy`: depends on `dog_ate_steak` and possibly other causes.\n- `sister_reports_happy`: depends on `dog_happy`, with imperfect reliability.\n\nWe want: `P(dog_ate_steak | steak_disappeared, sister_reports_happy)`.\n\nWe\u2019ll use:\n- Prior on `dog_ate_steak`: maybe 0.3 (dog has opportunity and desire, but not certain).\n- `P(dog_happy | dog_ate_steak) = 0.8` (steak makes dog happy).\n- `P(dog_happy | ~dog_ate_steak) = 0.2` (dog can be happy for other reasons).\n- Sister reports accurately with probability 0.9.\n\nSince we\u2019re told the steak disappeared (conditioned), and the sister says the dog is happy (conditioned), we want the posterior on `dog_ate_steak`.\n\n<START_CONCEPT_TRACE>\n- steak_disappeared\n- dog_ate_steak\n  - depends on: (none; prior)\n- dog_happy\n  - depends on: dog_ate_steak\n- sister_reports_happy\n  - depends on: dog_happy\n- did_dog_eat_steak\n  - depends on: dog_ate_steak\n<END_CONCEPT_TRACE>\n<END_SCRATCHPAD>",
+  "program_attempts": [
+    {
+      "ok": false,
+      "attempt": 0,
+      "error": "webppl failed (exit 1): Error: Line 85: Unexpected token :"
+    },
+    {
+      "ok": true,
+      "attempt": 1
+    }
+  ],
+  "program": "var model = function() {\n    // BACKGROUND KNOWLEDGE\n    // The steak has disappeared \u2014 we condition on this being true.\n    // We want to infer whether the dog ate the steak, given that the sister reports the dog is happy.\n\n    // Prior probability that the dog ate the steak (before observing sister's report).\n    // We assume it's somewhat unlikely but plausible \u2014 steaks don\u2019t vanish often due to dogs.\n    var parameter_dog_ate_steak_prior = 0.3;\n\n    // Latent: Did the dog eat the steak?\n    var dog_ate_steak = flip(parameter_dog_ate_steak_prior);\n\n    // The steak disappearing is given (conditioned on), so we don\u2019t model it as a random variable here.\n    // However, we assume dog_ate_steak is one possible cause \u2014 others are possible but unmodeled.\n    // To keep the model simple and focused on the inference, we treat steak_disappeared as fixed true.\n\n    // Dog's happiness depends on whether it ate the steak.\n    // If the dog ate the steak, it's more likely to be happy.\n    // If not, it could still be happy for other reasons (e.g., play, treat, owner).\n    var parameter_dog_happy_if_ate = 0.8;   // High \u2014 steak makes dog happy\n    var parameter_dog_happy_if_not_ate = 0.2; // Low \u2014 dog can be happy for other reasons\n\n    var dog_happy = flip(dog_ate_steak ? parameter_dog_happy_if_ate : parameter_dog_happy_if_not_ate);\n\n    // Sister reports whether the dog is happy.\n    // She is mostly reliable, but may misobserve or misreport.\n    var parameter_report_accurate = 0.9; // 90% chance she reports correctly\n\n    // Sister reports \"happy\" if dog is actually happy, with some noise.\n    var sister_reports_happy = flip(dog_happy ? parameter_report_accurate : (1 - parameter_report_accurate));\n\n    // CONDITION\n    // She says, \"The dog is looking very happy.\"\n    condition(sister_reports_happy);\n\n    // QUERY\n    // Query 1: Did the dog eat the steak?\n    return {query1: dog_ate_steak};\n}\n// Now we run the model and collect an estimate.",
+  "posterior": [
+    {
+      "value": {
+        "query1": true
+      },
+      "prob": 0.532
+    },
+    {
+      "value": {
+        "query1": false
+      },
+      "prob": 0.468
+    }
+  ],
+  "p_yes": 0.532,
+  "prediction": "yes",
+  "correct": true
+}

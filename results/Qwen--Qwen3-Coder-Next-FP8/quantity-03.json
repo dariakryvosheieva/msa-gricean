@@ -1,0 +1,47 @@
+{
+  "item_id": "quantity-03",
+  "maxim": "quantity",
+  "participant": 0,
+  "gold": "no",
+  "parse": "<START_LANGUAGE_TO_WEBPPL_CODE>\n// Prof. Lee writes, \"Sam has excellent handwriting and is always very punctual.\"\ncondition(recommendation_letter_content({professor: 'lee', student: 'sam', content: ['excellent_handwriting', 'always_very_punctual']}))\n\n// Query 1: Does Prof. Lee think Sam is a strong philosopher?\nquery(strong_philosopher({student: 'sam', professor: 'lee'}))\n<END_LANGUAGE_TO_WEBPPL_CODE>",
+  "informal_scores": [
+    8.0,
+    7.0,
+    7.0,
+    7.0,
+    7.0,
+    7.0,
+    6.0,
+    3.0
+  ],
+  "informal": "<START_SCRATCHPAD>\nThis scenario involves a professor writing a recommendation letter for a student applying to a PhD program in philosophy. The content of the letter is the only information we have about the professor's evaluation of the student.\n\nKey considerations:\n- In academic contexts, especially for competitive PhD programs, recommendation letters typically emphasize intellectual qualities relevant to the field (e.g., analytical ability, original thinking, research potential, knowledge of philosophy) rather than non-academic traits like handwriting or punctuality.\n- While good handwriting and punctuality are positive personal qualities, they are generally considered weak indicators of philosophical ability. In fact, mentioning only these traits (without addressing philosophical aptitude) might suggest the professor lacks strong positive things to say about the student's philosophical capabilities.\n- There's likely a trade-off: professors who think highly of a student's philosophical abilities will emphasize those qualities; those who have reservations may fall back on mentioning neutral or positive but irrelevant traits.\n\nCausal structure:\n- The professor's true assessment of the student's philosophical ability influences what they choose to highlight in the recommendation letter.\n- Other factors (like the student's actual philosophical ability) affect the professor's assessment.\n- The content of the recommendation letter reflects the professor's judgment, with some noise or strategic considerations.\n\nImportant considerations for modeling:\n- We need to model the relationship between a student's philosophical ability and the professor's assessment of it.\n- We need to model how the professor translates their assessment into letter content.\n- The absence of philosophical strengths in the letter content is informative (it's likely a negative signal).\n\nConcepts needed:\n- student_philosophical_ability (continuous, representing the student's actual ability)\n- professor_assessment_of_student (the professor's judgment of the student's philosophical ability)\n- recommendation_letter_content (what the professor writes in the letter)\n- strong_philosopher (boolean, whether the professor thinks the student is a strong philosopher)\n\nDependencies:\n- student_philosophical_ability \u2192 professor_assessment_of_student (with some noise/error)\n- professor_assessment_of_student \u2192 recommendation_letter_content (professors who think highly of students emphasize philosophical strengths; those with reservations may mention other traits or be vague)\n- professor_assessment_of_student \u2192 strong_philosopher (if assessment is high, strong_philosopher is true)\n\nNote: The scenario doesn't give explicit probabilities, so we'll use reasonable defaults based on common sense. For example, if a professor thinks a student is a strong philosopher, they almost certainly would mention philosophical strengths in the letter. If they don't mention them, it's likely because they don't consider them strong in that area.\n<END_SCRATCHPAD>",
+  "program_attempts": [
+    {
+      "ok": false,
+      "attempt": 0,
+      "error": "webppl failed (exit 1): Error: 0.00 samples/sec is below threshold."
+    },
+    {
+      "ok": true,
+      "attempt": 1
+    }
+  ],
+  "program": "var model = function() {\n    // BACKGROUND KNOWLEDGE\n    \n    // A student's philosophical ability is a continuous latent variable.\n    // We'll model it as a Gaussian centered around 100, with reasonable variance.\n    var student_philosophical_ability = mem(function({student}) {\n      return gaussian(100, 30);\n    });\n    \n    // The professor's assessment of the student's philosophical ability is noisy but correlated with the true ability.\n    // If the true ability is high, the professor is likely to assess it highly.\n    var professor_assessment_of_student = mem(function({student, professor}) {\n      var true_ability = student_philosophical_ability({student: student});\n      // Add noise to the true ability to get the professor's assessment.\n      return gaussian(true_ability, 15);\n    });\n    \n    // Whether the professor thinks the student is a strong philosopher depends on their assessment.\n    // We'll use a threshold: if assessment > 110, they think the student is strong.\n    var strong_philosopher = function({student, professor}) {\n      var assessment = professor_assessment_of_student({student: student, professor: professor});\n      return assessment > 110;\n    };\n    \n    // The content of the recommendation letter reflects the professor's assessment.\n    // If the professor thinks the student is a strong philosopher, they will almost certainly mention philosophical strengths.\n    // If not, they might mention other positive but irrelevant traits (like handwriting and punctuality) as a fallback.\n    var recommendation_letter_content = mem(function({student, professor}) {\n      var is_strong = strong_philosopher({student: student, professor: professor});\n      \n      // If the professor thinks the student is a strong philosopher, they will almost certainly mention philosophical strengths.\n      // We'll model this as a categorical distribution over letter content types.\n      if (is_strong) {\n        // With high probability, mention philosophical strengths.\n        // We'll use a simplified model where \"philosophical_strengths\" is one possible content,\n        // and \"other_traits\" is another (like handwriting and punctuality).\n        return categorical({ps: [0.95, 0.05], \n                           vs: [['excellent_philosophical_abilities', 'strong_research_potential'], \n                                ['excellent_handwriting', 'always_very_punctual']]});\n      } else {\n        // If the professor doesn't think the student is a strong philosopher, they might fall back on other traits.\n        // There's still some chance they mention philosophical strengths (maybe they're being honest but not enthusiastic),\n        // but it's more likely they'll mention other positive traits.\n        return categorical({ps: [0.1, 0.9], \n                           vs: [['excellent_philosophical_abilities', 'strong_research_potential'], \n                                ['excellent_handwriting', 'always_very_punctual']]});\n      }\n    });\n    \n    // CONDITIONS\n    // Prof. Lee writes, \"Sam has excellent handwriting and is always very punctual.\"\n    condition(recommendation_letter_content({professor: 'lee', student: 'sam', content: ['excellent_handwriting', 'always_very_punctual']}));\n    \n    // QUERIES\n    // Query 1: Does Prof. Lee think Sam is a strong philosopher?\n    return {\n        query1: strong_philosopher({student: 'sam', professor: 'lee'})\n    };\n};\n// Now we run the model and collect an estimate.",
+  "posterior": [
+    {
+      "value": {
+        "query1": true
+      },
+      "prob": 0.37
+    },
+    {
+      "value": {
+        "query1": false
+      },
+      "prob": 0.63
+    }
+  ],
+  "p_yes": 0.37,
+  "prediction": "no",
+  "correct": true
+}

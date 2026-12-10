@@ -1,0 +1,10 @@
+{
+  "item_id": "quantity-02",
+  "maxim": "quantity",
+  "question": "Is this email a rejection?",
+  "gold": "yes",
+  "prompt": "Read the background and what was said, then answer the question.\nAnswer from the perspective of someone who heard the remark, not as a linguist.\nReply with one word: yes or no.\n\nBackground: Bob applied for a summer internship. An email from the company arrives.\n\nWhat was said:\nThe subject line is \"Application Update.\"\n\nQuestion: Is this email a rejection?\n",
+  "raw": "No",
+  "prediction": "no",
+  "correct": false
+}

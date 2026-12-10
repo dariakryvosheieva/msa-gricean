@@ -1,0 +1,42 @@
+{
+  "item_id": "quantity-01",
+  "maxim": "quantity",
+  "participant": 0,
+  "gold": "no",
+  "parse": "<START_LANGUAGE_TO_WEBPPL_CODE>\n// Your friend says, \"Some problems were easy.\"\ncondition(some_problems_were_easy())\n\n// Query 1: Was every problem easy?\nevery_problem_was_easy()\n<END_LANGUAGE_TO_WEBPPL_CODE>",
+  "informal_scores": [
+    7.0,
+    7.0,
+    7.0,
+    7.0,
+    6.0,
+    4.0,
+    4.0,
+    3.0
+  ],
+  "informal": "<START_SCRATCHPAD>\nThe scenario involves a friend describing their exam experience with the statement \"Some problems were easy.\" This is a qualitative, subjective assessment about the difficulty distribution of exam problems.\n\nIn natural language, \"some\" typically means \"at least one, but not necessarily all\" \u2014 it implies existence but not universality. In formal logic, \"some\" corresponds to an existential quantifier (\u2203), not a universal one (\u2200). So if \"some problems were easy,\" that means there exists at least one problem that was easy, but it does *not* imply that all problems were easy \u2014 in fact, it leaves open the possibility that only one was easy and the rest were hard or medium.\n\nCrucially, the friend is reporting their *perception* of difficulty, not objective difficulty. So we need to model:\n- The set of problems on the exam (finite, say N problems).\n- For each problem, its *objective difficulty* (which could be modeled as a continuous variable, e.g., difficulty score).\n- The friend's *perception threshold* for labeling a problem \"easy\" \u2014 this may depend on their ability, confidence, or relative performance.\n- The friend\u2019s statement is constrained to be truthful (we assume no deception unless otherwise stated), so their reported \"some problems were easy\" must reflect their actual perception.\n\nWe assume:\n- Exams typically have multiple problems (e.g., 5\u201310), but the exact number is unknown \u2014 we can treat it as latent but finite.\n- Difficulty perception is noisy but generally correlated with objective difficulty and the student\u2019s ability.\n- The friend\u2019s statement \"some problems were easy\" is *true* in the world, so we condition on that.\n\nThe query asks: \"Was every problem easy?\" \u2014 i.e., is the universal statement true? Given only that *some* were easy, we cannot conclude all were easy \u2014 in fact, the statement \"some\" often implies *not all* in natural conversation (though logically it doesn\u2019t exclude it). But in reasoning, we must be precise: \"some\" does not entail \"not all\", but it also does not entail \"all\". So the answer should reflect uncertainty \u2014 some probability that all were easy, but likely low unless additional assumptions are made.\n\nCausal structure:\n- The exam has a fixed number of problems (drawn from a distribution).\n- Each problem has an objective difficulty (e.g., drawn from a distribution like Normal(\u03bc_difficulty, \u03c3)).\n- The student has an ability level (e.g., drawn from a population distribution).\n- For each problem, the student perceives it as \"easy\" if objective difficulty \u2264 student ability + noise (or some threshold).\n- The friend reports \"some problems were easy\" \u2014 this is a logical constraint: at least one problem was perceived as easy.\n- The query is whether *all* problems were perceived as easy.\n\nWe do *not* have information about the number of problems, student ability, or difficulty distribution \u2014 so we must model them probabilistically.\n\nKey concepts:\n- number_of_problems (discrete, e.g., 3\u201310)\n- objective_difficulty_per_problem (continuous per problem)\n- student_ability (continuous, latent)\n- perception_noise (continuous noise)\n- problem_perceived_as_easy (boolean per problem)\n- some_problems_were_easy (logical OR over problems_perceived_as_easy)\n- every_problem_was_easy (logical AND over problems_perceived_as_easy)\n\nDependencies:\n- number_of_problems \u2192 determines how many problems to sample\n- objective_difficulty_per_problem_i depends on problem index and global difficulty distribution\n- student_ability is independent of problems (prior)\n- problem_perceived_as_easy_i depends on objective_difficulty_i and student_ability\n- some_problems_were_easy depends on all problem_perceived_as_easy_i via OR\n- every_problem_was_easy depends on all problem_perceived_as_easy_i via AND\n\nWe assume truthful reporting: condition(some_problems_were_easy()).\n\n<START_CONCEPT_TRACE>\n- number_of_problems\n  - domain: discrete (e.g., 3, 4, ..., 10)\n  - prior: uniform over plausible exam lengths (e.g., categorical with support [3..10], equal weights)\n\n- objective_difficulty_per_problem\n  - depends on: number_of_problems\n  - for each problem i \u2208 [1..N], objective_difficulty[i] ~ Normal(5, 2) (normalized scale: 1=very easy, 10=very hard)\n\n- student_ability\n  - prior: Normal(5, 1.5) \u2014 average student has moderate ability\n\n- perception_threshold\n  - deterministic: student_ability (i.e., problem i is perceived as easy if objective_difficulty[i] \u2264 student_ability)\n\n- problem_perceived_as_easy\n  - depends on: objective_difficulty_per_problem, student_ability\n  - for each i: problem_perceived_as_easy[i] = (objective_difficulty[i] \u2264 student_ability)\n\n- some_problems_were_easy\n  - depends on: problem_perceived_as_easy\n  - true iff at least one problem_perceived_as_easy[i] is true\n\n- every_problem_was_easy\n  - depends on: problem_perceived_as_easy\n  - true iff all problem_perceived_as_easy[i] are true\n\n- some_problems_were_easy() \u2192 observed condition\n- every_problem_was_easy() \u2192 query\n<END_CONCEPT_TRACE>\n<END_SCRATCHPAD>",
+  "program_attempts": [
+    {
+      "ok": true,
+      "attempt": 0
+    }
+  ],
+  "program": "var model = function() {\n    // BACKGROUND KNOWLEDGE\n    \n    // Number of problems on the exam \u2014 assume a typical exam has between 3 and 10 problems\n    var number_of_problems = categorical({ps: [1/8, 1/8, 1/8, 1/8, 1/8, 1/8, 1/8, 1/8], \n                                          vs: [3, 4, 5, 6, 7, 8, 9, 10]})\n    \n    // Objective difficulty per problem \u2014 normalized scale: 1 = very easy, 10 = very hard\n    // Mean difficulty around 5 (moderately hard), with standard deviation 2\n    var objective_difficulty_per_problem = mem(function(problem_index) {\n      return Math.max(1, Math.min(10, gaussian(5, 2)))\n    })\n    \n    // Student ability \u2014 average student has moderate ability (mean 5), with some variation (sd 1.5)\n    var student_ability = gaussian(5, 1.5)\n    \n    // Problem i is perceived as easy if objective difficulty \u2264 student ability\n    // (We ignore noise for simplicity; adding noise would make perception more realistic but isn't necessary for this logical inference)\n    var problem_perceived_as_easy = function(problem_index) {\n      return objective_difficulty_per_problem(problem_index) <= student_ability\n    }\n    \n    // Some problems were easy: at least one problem is perceived as easy\n    var some_problems_were_easy = function() {\n      var problems = map(function(i) { return problem_perceived_as_easy(i) }, range(1, number_of_problems + 1))\n      return any(function(x) { return x }, problems)\n    }\n    \n    // Every problem was easy: all problems are perceived as easy\n    var every_problem_was_easy = function() {\n      var problems = map(function(i) { return problem_perceived_as_easy(i) }, range(1, number_of_problems + 1))\n      return all(function(x) { return x }, problems)\n    }\n    \n    // CONDITION\n    // Your friend says, \"Some problems were easy.\"\n    condition(some_problems_were_easy())\n    \n    // QUERY\n    // Query 1: Was every problem easy?\n    return {\n        query1: every_problem_was_easy()\n    }\n}\n// Now we run the model and collect an estimate.",
+  "posterior": [
+    {
+      "value": {
+        "query1": false
+      },
+      "prob": 0.84
+    },
+    {
+      "value": {
+        "query1": true
+      },
+      "prob": 0.15999999999999998
+    }
+  ],
+  "p_yes": 0.15999999999999998,
+  "prediction": "no",
+  "correct": true
+}

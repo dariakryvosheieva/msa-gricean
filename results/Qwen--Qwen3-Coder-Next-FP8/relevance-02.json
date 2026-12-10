@@ -1,0 +1,42 @@
+{
+  "item_id": "relevance-02",
+  "maxim": "relevance",
+  "participant": 0,
+  "gold": "yes",
+  "parse": "<START_LANGUAGE_TO_WEBPPL_CODE>\n// Someone approaches and points at the chair asking, \"Is anyone sitting here?\"\n  condition(approaches_and_points_at_chair({person: someone, chair: chair}))\n\n// Query 1: Do they want to take the chair?\n  wants_to_take_chair({person: someone, chair: chair})\n<END_LANGUAGE_TO_WEBPPL_CODE>",
+  "informal_scores": [
+    6.0,
+    6.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    3.0
+  ],
+  "informal": "<START_SCRATCHPAD>\nThis scenario involves a social interaction at a table with an occupied seat and one free chair. A person (someone) approaches the free chair and asks, \"Is anyone sitting here?\" This is a question that implies they are considering whether to sit there.\n\nKey causal elements:\n\n- There is a table with multiple chairs, one of which is occupied (by an unknown person), and one is free.\n- A person (someone) approaches the free chair.\n- They ask whether the chair is taken \u2014 this is a *pre-action* inquiry that signals intent to sit, but also shows awareness of social norms (checking before sitting).\n- The question \"Is anyone sitting here?\" is typically asked when the person is *considering* sitting there and wants to confirm it's available. In most cultures, this is a polite way to claim a seat.\n\nWhat influences whether they want to take the chair?\n- Physical availability: the chair is free, which is necessary but not sufficient for wanting to sit.\n- Social norms: asking the question suggests they *intend* to take the chair if it's free.\n- Motivation: they may be tired, need a seat, or be entering the group \u2014 but the scenario doesn\u2019t specify, so we assume motivation is plausible (e.g., people often want to sit when chairs are available and unclaimed).\n- The act of *pointing at the chair* and *asking* is strong behavioral evidence of desire to sit \u2014 it's not just curiosity; it's a socially conventional prelude to sitting.\n\nWe can model:\n- `approaches_and_points_at_chair`: an observable action that reflects intent.\n- `wants_to_take_chair`: the latent desire, which we infer from behavior and context.\n\nIn the absence of explicit refusal or ambiguity, the action of asking *implies* the person *wants* to take the chair if it's free \u2014 and the chair *is* free (by scenario: \"one free chair\").\n\nThus, `wants_to_take_chair` is highly probable given the action. We can model this probabilistically: the action strongly evidences the desire, but allow for rare exceptions (e.g., sarcasm, testing someone, rhetorical question \u2014 but these are atypical).\n\nCausal dependencies:\n- `approaches_and_points_at_chair` is influenced by `wants_to_take_chair` (plus maybe curiosity or habit, but primary driver is desire to sit).\n- `wants_to_take_chair` may also be influenced by general need (e.g., tiredness), but since no such info is given, we treat it as a latent variable inferred from behavior.\n\nInference direction: We observe the action \u2192 infer the desire.\n\nWe'll define:\n- `wants_to_take_chair(person, chair)` as a boolean latent variable, with prior ~0.7\u20130.9 (people usually want to sit when they approach and ask).\n- `approaches_and_points_at_chair` is more likely if `wants_to_take_chair` is true; if false, the action is unlikely (but possible \u2014 e.g., checking for a friend).\n\nWe\u2019ll use a noisy-logic or soft-implication: if the person wants to take the chair, they almost always approach and ask; if not, they rarely do.\n\nThis is a simple, generalizable model of social inference from behavior.\n\n<START_CONCEPT_TRACE>\n- wants_to_take_chair\n  - latent variable: whether a person desires to sit in a given chair\n  - prior: Bernoulli with moderate-to-high probability (e.g., 0.85), since people usually sit when they ask\n\n- approaches_and_points_at_chair\n  - observable action: person approaches chair and points/asks\n  - depends on: wants_to_take_chair\n    - high probability if wants_to_take_chair is true\n    - low probability if wants_to_take_chair is false (but not zero \u2014 e.g., checking for others)\n\n- chair_status\n  - latent: whether the chair is free (given as true in scenario: \"one free chair\")\n  - fixed: chair is free \u2192 we condition on this\n\n- passed\n  - not applicable here \u2014 no pass/fail\n- failed\n  - not applicable\n<END_CONCEPT_TRACE>\n<END_SCRATCHPAD>",
+  "program_attempts": [
+    {
+      "ok": true,
+      "attempt": 0
+    }
+  ],
+  "program": "var model = function() {\n    // BACKGROUND KNOWLEDGE\n    \n    // chair_status: whether the chair is free (given as true in scenario: \"one free chair\")\n    var chair_status = true; // fixed by scenario\n    \n    // wants_to_take_chair: latent variable \u2014 whether a person desires to sit in the given chair\n    // Prior: people usually want to sit when they approach and ask (moderate-to-high probability)\n    var wants_to_take_chair = flip(0.85);\n    \n    // approaches_and_points_at_chair: observable action \u2014 person approaches chair and asks \"Is anyone sitting here?\"\n    // Depends on wants_to_take_chair:\n    //   - High probability if wants_to_take_chair is true (they almost always do this when they want to sit)\n    //   - Low but non-zero probability if wants_to_take_chair is false (e.g., checking for a friend, rhetorical question, testing norms)\n    var approaches_and_points_at_chair = wants_to_take_chair ? flip(0.95) : flip(0.1);\n    \n    // CONDITIONS\n    // Someone approaches and points at the chair asking, \"Is anyone sitting here?\"\n    condition(approaches_and_points_at_chair);\n    \n    // QUERIES\n    // Query 1: Do they want to take the chair?\n    return { query1: wants_to_take_chair };\n}\n// Now we run the model and collect an estimate.",
+  "posterior": [
+    {
+      "value": {
+        "query1": true
+      },
+      "prob": 0.982
+    },
+    {
+      "value": {
+        "query1": false
+      },
+      "prob": 0.018000000000000002
+    }
+  ],
+  "p_yes": 0.982,
+  "prediction": "yes",
+  "correct": true
+}

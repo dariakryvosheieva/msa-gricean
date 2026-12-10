@@ -1,0 +1,4 @@
+The files in inputs/prompts and inputs/examples are taken from
+https://github.com/lio-wong/msa-cogsci-2025-data (Wong et al., CogSci 2025).
+That release is for academic use. The data there cannot be used to train
+language models for commercial purposes without permission from the authors.

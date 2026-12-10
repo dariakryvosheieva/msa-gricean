@@ -1,0 +1,10 @@
+{
+  "item_id": "relevance-03",
+  "maxim": "relevance",
+  "question": "Did the dog eat the steak?",
+  "gold": "yes",
+  "prompt": "Read the background and what was said, then answer the question.\nAnswer from the perspective of someone who heard the remark, not as a linguist.\nReply with one word: yes or no.\n\nBackground: You observe that a steak has disappeared from the table, and ask your sister if she knows why.\n\nWhat was said:\nShe says, \"The dog is looking very happy.\"\n\nQuestion: Did the dog eat the steak?\n",
+  "raw": "yes",
+  "prediction": "yes",
+  "correct": true
+}

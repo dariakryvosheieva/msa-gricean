@@ -1,0 +1,42 @@
+{
+  "item_id": "quantity-02",
+  "maxim": "quantity",
+  "participant": 0,
+  "gold": "yes",
+  "parse": "<START_LANGUAGE_TO_WEBPPL_CODE>\n// The subject line is \"Application Update.\"\ncondition(email_subject_line == \"Application Update.\")\n\n// Query 1: Is this email a rejection?\nis_rejection(email)\n<END_LANGUAGE_TO_WEBPPL_CODE>",
+  "informal_scores": [
+    9.0,
+    9.0,
+    8.0,
+    7.0,
+    7.0,
+    7.0,
+    6.0,
+    4.0
+  ],
+  "informal": "<START_SCRATCHPAD>\nIn this scenario, Bob applied for a summer internship, and an email arrives from the company. The email\u2019s subject line is \u201cApplication Update.\u201d We are asked whether this email is a rejection.\n\nTo model this situation, we need to consider how email subject lines correlate with the content or outcome of internship application decisions. Not all \u201cApplication Update\u201d emails are rejections \u2014 some could be acceptance letters, requests for additional information, scheduling interviews, or other updates (e.g., \u201cwe\u2019ve moved your application to the next round\u201d).\n\nThus, the probability that an email is a rejection depends on:\n- The *subject line* (here, \u201cApplication Update\u201d)\n- The *distribution of outcomes* for that subject line among all emails sent by the company (e.g., what fraction of \u201cApplication Update\u201d emails are rejections vs. acceptances vs. other outcomes)\n- Possibly, other contextual factors (e.g., time of year, company hiring practices), but since none are provided, we rely on general knowledge.\n\nFrom real-world experience:\n- Companies often use generic subject lines like \u201cApplication Update\u201d for both rejections and non-rejections.\n- Rejection emails sometimes use neutral or vague subject lines (e.g., \u201cApplication Update,\u201d \u201cNext Steps,\u201d or no subject), especially if automated.\n- Acceptance emails often use more enthusiastic or specific subject lines (e.g., \u201cWelcome to [Company]!\u201d or \u201cInternship Offer\u201d), but not always \u2014 some may also say \u201cApplication Update\u201d if sent in batches.\n\nWe can model:\n- `email_subject_line`: a categorical variable (e.g., \u201cRejection\u201d, \u201cAcceptance\u201d, \u201cInterview Request\u201d, \u201cApplication Update\u201d, etc.), but here it's observed as \u201cApplication Update\u201d.\n- `is_rejection`: a boolean variable depending on the email type.\n- The conditional probability `P(is_rejection | subject_line == \"Application Update\")` \u2014 this is the key inference target.\n\nWe assume:\n- There is a prior distribution over email types (rejection, acceptance, etc.) based on typical hiring pipelines.\n- Subject lines are generated probabilistically based on email type (e.g., rejections may be 30% likely to use \u201cApplication Update\u201d, acceptances 10%, etc.).\n\nWe do *not* assume that \u201cApplication Update\u201d implies rejection \u2014 that would be a fallacy. Instead, we update our belief about rejection *given* this subject line, using Bayes\u2019 rule and empirical\u5e38\u8bc6 (e.g., based on common hiring patterns).\n\nThus, the causal structure includes:\n- `email_type` (e.g., rejection, acceptance, etc.) \u2192 determines `email_subject_line`\n- `email_type` \u2192 determines `is_rejection` (where `is_rejection` is a derived property of `email_type`)\n- Observation: `email_subject_line == \"Application Update\"`\n- Query: `is_rejection(email)` \u2192 i.e., `email_type == \"rejection\"`\n\nWe can model `email_type` as a categorical variable with probabilities reflecting typical hiring outcomes (e.g., 40% rejection, 20% acceptance, 15% interview, 25% other/unknown). Then, for each `email_type`, define the probability that the subject line is \u201cApplication Update\u201d.\n\nSince no exact numbers are given, we use reasonable defaults based on real-world knowledge:\n- Rejections: ~40% of emails; ~30% use \u201cApplication Update\u201d (neutral, automated)\n- Acceptances: ~20%; ~10% use \u201cApplication Update\u201d (less common, but possible if batched)\n- Interviews: ~15%; ~5% use \u201cApplication Update\u201d\n- Other (e.g., no decision yet, additional docs needed): ~25%; ~20% use \u201cApplication Update\u201d\n\nFrom this, we can compute `P(rejection | \"Application Update\")` via Bayes\u2019 rule.\n\nNote: In WebPPL, we will define a distribution over `email_type`, then define `email_subject_line` conditionally on it, and condition on the observed subject line. Then query `is_rejection(email)` \u2014 i.e., whether `email_type == 'rejection'`.\n\nKey dependencies:\n- `email_type` \u2192 `email_subject_line`\n- `email_type` \u2192 `is_rejection` (via a deterministic mapping: `is_rejection = (email_type == 'rejection')`)\n- Observation: `email_subject_line == \"Application Update\"`\n- Query: `is_rejection(email)`\n\nWe must ensure no hard constraints (e.g., `email_subject_line == \"Application Update\"` is fine because it\u2019s a categorical condition, not continuous), and all functions are defined before use.\n\n<START_CONCEPT_TRACE>\n- email_type\n  - domain: ['rejection', 'acceptance', 'interview_request', 'other']\n  - prior probabilities: [0.4, 0.2, 0.15, 0.25] (based on typical hiring pipeline stats)\n\n- email_subject_line\n  - depends on: email_type\n  - conditional probabilities:\n    - if email_type == 'rejection': 30% \"Application Update\", 70% other (e.g., \"Rejection\", \"Update\", etc.)\n    - if email_type == 'acceptance': 10% \"Application Update\", 90% others (e.g., \"Offer\", \"Welcome\", etc.)\n    - if email_type == 'interview_request': 5% \"Application Update\", 95% others (e.g., \"Interview Invitation\")\n    - if email_type == 'other': 20% \"Application Update\", 80% others (e.g., \"Next Steps\", \"Missing Info\")\n\n- is_rejection\n  - depends on: email_type\n  - deterministic: true iff email_type == 'rejection'\n\n- observation: email_subject_line == \"Application Update\"\n\n- query: is_rejection(email)\n<END_CONCEPT_TRACE>\n<END_SCRATCHPAD>",
+  "program_attempts": [
+    {
+      "ok": true,
+      "attempt": 0
+    }
+  ],
+  "program": "var model = function() {\n    // BACKGROUND KNOWLEDGE\n    // Email type determines both the subject line and whether the email is a rejection.\n    // We model typical internship application outcomes and their associated subject line probabilities.\n    \n    // Prior distribution over email types based on typical hiring pipelines\n    var email_type = categorical({\n        ps: [0.4, 0.2, 0.15, 0.25], // rejection, acceptance, interview_request, other\n        vs: ['rejection', 'acceptance', 'interview_request', 'other']\n    });\n    \n    // Subject line depends on email type\n    var email_subject_line = function(email_type) {\n        if (email_type === 'rejection') {\n            // Rejections: 30% chance of \"Application Update\"\n            return categorical({\n                ps: [0.3, 0.7],\n                vs: ['Application Update', 'Other']\n            });\n        } else if (email_type === 'acceptance') {\n            // Acceptances: 10% chance of \"Application Update\"\n            return categorical({\n                ps: [0.1, 0.9],\n                vs: ['Application Update', 'Other']\n            });\n        } else if (email_type === 'interview_request') {\n            // Interview requests: 5% chance of \"Application Update\"\n            return categorical({\n                ps: [0.05, 0.95],\n                vs: ['Application Update', 'Other']\n            });\n        } else {\n            // Other: 20% chance of \"Application Update\"\n            return categorical({\n                ps: [0.2, 0.8],\n                vs: ['Application Update', 'Other']\n            });\n        }\n    };\n    \n    // is_rejection is determined deterministically by email_type\n    var is_rejection = function(email_type) {\n        return email_type === 'rejection';\n    };\n    \n    // CONDITIONS\n    // The subject line is \"Application Update.\"\n    condition(email_subject_line(email_type) === 'Application Update');\n    \n    // QUERIES\n    // Query 1: Is this email a rejection?\n    return {\n        query1: is_rejection(email_type)\n    };\n};\n// Now we run the model and collect an estimate.",
+  "posterior": [
+    {
+      "value": {
+        "query1": true
+      },
+      "prob": 0.592
+    },
+    {
+      "value": {
+        "query1": false
+      },
+      "prob": 0.408
+    }
+  ],
+  "p_yes": 0.592,
+  "prediction": "yes",
+  "correct": true
+}

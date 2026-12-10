@@ -1,0 +1,10 @@
+{
+  "item_id": "clarity-04",
+  "maxim": "clarity",
+  "question": "Does the door lock easily on its own?",
+  "gold": "no",
+  "prompt": "Read the background and what was said, then answer the question.\nAnswer from the perspective of someone who heard the remark, not as a linguist.\nReply with one word: yes or no.\n\nBackground: You ask whether the apartment door locks by itself when you pull it shut.\n\nWhat was said:\nThe landlord says, \"You will need to apply pressure to the door until the latch fully engages.\"\n\nQuestion: Does the door lock easily on its own?\n",
+  "raw": "no",
+  "prediction": "no",
+  "correct": true
+}

@@ -1,0 +1,42 @@
+{
+  "item_id": "relevance-04",
+  "maxim": "relevance",
+  "participant": 0,
+  "gold": "no",
+  "parse": "<START_LANGUAGE_TO_WEBPPL_CODE>\n// Liam says, \"I'm full.\"\ncondition(liam_says(\"I'm full.\"))\n\n// Query 1: Is Liam accepting the cake?\naccepts_cake({athlete: 'liam'})\n<END_LANGUAGE_TO_WEBPPL_CODE>",
+  "informal_scores": [
+    8.0,
+    8.0,
+    7.0,
+    7.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0
+  ],
+  "informal": "<START_SCRATCHPAD>\nThe scenario involves a social interaction at dinner where a host offers Liam another slice of cake, and Liam responds by saying, \"I'm full.\" We need to model the causal structure that connects this utterance to whether Liam is accepting the cake.\n\nFirst, consider the underlying factors:\n- Liam's internal state: Specifically, whether he is genuinely full or not. This could be modeled as a latent variable representing his satiety level.\n- Liam's decision to accept or decline the cake: This decision depends on his internal state, but also potentially on social norms, politeness, or other strategic considerations.\n- Liam's utterance: Saying \"I'm full.\" is a communicative act that reflects his internal state and decision. In real-world communication, people may not always say exactly what they mean \u2014 for example, someone might say \"I'm full\" even if they are not, to politely decline more food.\n\nWe can model this as a chain of causality:\n1. Liam's satiety level (full/not full) influences his desire to accept cake.\n2. His desire to accept cake, combined with his desire to be polite or truthful, determines whether he accepts the cake.\n3. His utterance (\"I'm full.\") is a signal of his internal state and decision \u2014 in particular, if he says \"I'm full,\" it is usually because he is either genuinely full or trying to decline politely.\n\nImportantly, the statement \"I'm full\" is not a direct physical constraint (e.g., we shouldn\u2019t model it as `satiety_level == 1`), because people sometimes say things that are not literally true for pragmatic reasons. So we need a probabilistic model where saying \"I'm full\" is more likely when Liam is full, but also possible when he is not full (e.g., for politeness).\n\nWe can model this with:\n- `liam_satiety`: A latent variable, e.g., binary (full / not full), or continuous (e.g., satiety level on [0,1]).\n- `liam_accepts_cake`: Depends on satiety and possibly politeness tendency.\n- `liam_says_full`: A noisy observation of satiety/decision \u2014 more likely to say \"I'm full\" if he is full or if he wants to decline politely.\n\nHowever, the query is simply: *Is Liam accepting the cake?* So we need to infer `accepts_cake({athlete: 'liam'})` given that he said \"I'm full.\"\n\nKey dependencies:\n- `liam_satiety` \u2192 `liam_accepts_cake`\n- `liam_satiety` \u2192 `liam_says_full`\n- `liam_accepts_cake` may also influence `liam_says_full` (e.g., if he declines, he says he\u2019s full), but the utterance is more directly a function of intent/state.\n\nA simpler and sufficient model:\n- Assume `liam_satiety` is latent (e.g., 50% chance full before the dinner, but updated by context).\n- `liam_says_full` is conditionally dependent on `liam_satiety` and possibly `liam_accepts_cake`.\n- In practice, we can model `liam_says_full` as having higher probability when he is full or when he chooses not to accept cake (e.g., if he\u2019s polite and says he\u2019s full to avoid overeating).\n\nBut to keep it minimal and aligned with the query, we can assume:\n- If Liam is full, he is unlikely to accept cake.\n- If Liam says \"I'm full\", it is strong evidence he is full \u2014 but not definitive.\n- Accepting cake depends on satiety and possibly other factors (e.g., desire to be polite in accepting).\n\nHowever, the simplest and most direct causal model is:\n- `liam_says_full` is a noisy indicator of `liam_full`.\n- `liam_accepts_cake` is false if `liam_full` is true, or if he chooses politeness.\n\nBut since the query is binary (accept or not), and the only evidence is the utterance, the model should infer `accepts_cake` from the utterance, possibly using background knowledge about how often people say \"I'm full\" when they are not (e.g., for politeness).\n\nLet\u2019s define:\n- `liam_full`: latent, with some prior (e.g., 70% chance full after dinner, since he\u2019s at dinner and may have eaten already).\n- `liam_says_full | liam_full`: P(says full | full) = 0.95 (mostly truthful when full)\n- `liam_says_full | not_full`: P(says full | not full) = 0.2 (sometimes says full to decline politely)\n- `liam_accepts_cake | liam_full`: P(accept | full) = 0.1 (unlikely to accept if full)\n- `liam_accepts_cake | not_full`: P(accept | not full) = 0.8 (likely to accept if not full)\n\nThen, after observing `liam_says_full`, we can infer the posterior over `liam_full`, and then over `liam_accepts_cake`.\n\nAlternatively, we can collapse this into a direct dependency:\n- `liam_accepts_cake` is more likely false if he says \"I'm full\", but not deterministically.\n\nBut in WebPPL, we want clean, composable functions. So define:\n- `liam_full`: sampled from prior.\n- `liam_says_full`: depends on `liam_full`.\n- `liam_accepts_cake`: depends on `liam_full` and possibly a `politeness` variable, but we can simplify to depend only on `liam_full`.\n\nGiven the minimal scenario, the simplest adequate model is:\n- `liam_says_full` is observed.\n- `liam_accepts_cake` is conditionally dependent on `liam_full`, which is inferred from `liam_says_full`.\n\nBut to keep it simple and avoid unnecessary variables, we can define:\n- `liam_accepts_cake` directly depends on `liam_says_full`, with some noise.\n\nHowever, the more causal and interpretable model is to have `liam_full` as the latent cause.\n\nLet\u2019s go with:\n- `liam_full`: categorical or boolean.\n- `liam_says_full`: Bernoulli with parameter depending on `liam_full`.\n- `liam_accepts_cake`: Bernoulli with parameter depending on `liam_full`.\n\nThen condition on `liam_says_full`, and query `liam_accepts_cake`.\n\nThis is the cleanest and most principled approach.\n\n<START_CONCEPT_TRACE>\n- liam_full\n- liam_says_full\n  - depends on: liam_full\n- liam_accepts_cake\n  - depends on: liam_full\n<END_CONCEPT_TRACE>\n<END_SCRATCHPAD>",
+  "program_attempts": [
+    {
+      "ok": true,
+      "attempt": 0
+    }
+  ],
+  "program": "var model = function() {\n    // BACKGROUND KNOWLEDGE\n    \n    // Liam's satiety level (full vs not full) is a latent variable.\n    // Given that he is at dinner and has likely eaten, we assign a prior probability of being full.\n    var liam_full = flip(0.7); // 70% chance he is full after dinner\n    \n    // Liam's utterance \"I'm full\" is a noisy indicator of his satiety.\n    // If he is full, he is very likely to truthfully say he's full.\n    // If he is not full, he might still say he's full to politely decline cake.\n    var liam_says_full = flip(liam_full ? 0.95 : 0.2);\n    \n    // Whether Liam accepts the cake depends primarily on his satiety.\n    // If he is full, he is unlikely to accept more cake.\n    // If he is not full, he is more likely to accept.\n    var liam_accepts_cake = flip(liam_full ? 0.1 : 0.8);\n    \n    // CONDITIONS\n    // Liam says, \"I'm full.\"\n    condition(liam_says_full);\n    \n    // QUERIES\n    // Query 1: Is Liam accepting the cake?\n    return {\n        query1: liam_accepts_cake\n    };\n};\n// Now we run the model and collect an estimate.",
+  "posterior": [
+    {
+      "value": {
+        "query1": false
+      },
+      "prob": 0.84
+    },
+    {
+      "value": {
+        "query1": true
+      },
+      "prob": 0.15999999999999998
+    }
+  ],
+  "p_yes": 0.15999999999999998,
+  "prediction": "no",
+  "correct": true
+}

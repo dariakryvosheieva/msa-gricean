@@ -1,0 +1,10 @@
+{
+  "item_id": "clarity-03",
+  "maxim": "clarity",
+  "question": "Is the critic giving an enthusiastic endorsement?",
+  "gold": "no",
+  "prompt": "Read the background and what was said, then answer the question.\nAnswer from the perspective of someone who heard the remark, not as a linguist.\nReply with one word: yes or no.\n\nBackground: A book critic is reviewing a new novel.\n\nWhat was said:\nThey write, \"The novel is not uninteresting.\"\n\nQuestion: Is the critic giving an enthusiastic endorsement?\n",
+  "raw": "No",
+  "prediction": "no",
+  "correct": true
+}

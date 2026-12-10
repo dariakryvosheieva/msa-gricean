@@ -1,0 +1,10 @@
+{
+  "item_id": "quality-03",
+  "maxim": "quality",
+  "question": "Is the executive unsure how long it will take to restore service?",
+  "gold": "yes",
+  "prompt": "Read the background and what was said, then answer the question.\nAnswer from the perspective of someone who heard the remark, not as a linguist.\nReply with one word: yes or no.\n\nBackground: A journalist is interviewing an executive about an ongoing outage, \"Have you established the root cause yet, and can we expect service restored by tomorrow?\"\n\nWhat was said:\nThe executive answers, \"The root cause was a bug in our request processing pipeline.\"\n\nQuestion: Is the executive unsure how long it will take to restore service?\n",
+  "raw": "yes",
+  "prediction": "yes",
+  "correct": true
+}

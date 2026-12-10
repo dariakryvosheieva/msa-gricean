@@ -1,0 +1,42 @@
+{
+  "item_id": "clarity-04",
+  "maxim": "clarity",
+  "participant": 0,
+  "gold": "no",
+  "parse": "<START_LANGUAGE_TO_WEBPPL_CODE>\n// CONDITIONS\n// The landlord says, \"You will need to apply pressure to the door until the latch fully engages.\"\ncondition(landlord_says_pressure_required_until_latch_fully_engages('apartment_door'));\n\n// QUERIES\n// Query 1: Does the door lock easily on its own?\nlocks_easily_on_its_own_when_pulled_shut('apartment_door')\n<END_LANGUAGE_TO_WEBPPL_CODE>",
+  "informal_scores": [
+    9.0,
+    9.0,
+    8.0,
+    8.0,
+    8.0,
+    8.0,
+    8.0,
+    8.0
+  ],
+  "informal": "<START_SCRATCHPAD>\nWhen an apartment door is pulled shut, the latch must line up with the strike plate and travel far enough to engage. Door alignment, resistance from the weather seal, and the force of the pull affect whether the latch engages without an extra push or pull. Model the available closing force and the force needed for full engagement in newtons. A door can look closed without being fully latched.\n\nLatching and locking are distinct. A self-locking mechanism can secure the door as soon as the latch fully engages; other mechanisms require a separate action, such as turning a key or thumb turn. For this query, \u201clocks easily on its own\u201d means that an ordinary pull reliably leaves the door locked, without extra pressure or a separate locking action.\n\nThe landlord\u2019s statement is evidence about how the door normally closes. A landlord familiar with the door is more likely to say that pressure is required when an ordinary pull often fails to seat the latch. As illustrative modeling assumptions, a familiar landlord might give that warning with 90% probability if extra pressure is routinely needed and 10% otherwise. \u201cReliably\u201d could mean that at least 90 out of 100 ordinary pulls leave the door locked without further effort. These values are assumptions, not measurements of this door.\n\nThe warning makes easy self-locking unlikely. It does not rule out the door locking automatically *after* the latch fully engages under added pressure.\n\n<START_CONCEPT_TRACE>\n- door_alignment_and_closing_resistance\n- ordinary_pull_closing_force\n- locking_mechanism_type\n- force_required_for_full_latch_engagement\n  - depends on: door_alignment_and_closing_resistance\n- latch_fully_engages_on_ordinary_pull\n  - depends on: ordinary_pull_closing_force, force_required_for_full_latch_engagement\n- extra_pressure_routinely_required\n  - depends on: frequency of latch_fully_engages_on_ordinary_pull across ordinary closures\n- landlord_familiarity_with_door\n- landlord_says_pressure_required_until_latch_fully_engages\n  - depends on: extra_pressure_routinely_required, landlord_familiarity_with_door\n- door_locks_on_ordinary_pull_without_further_action\n  - depends on: latch_fully_engages_on_ordinary_pull, locking_mechanism_type\n- locks_easily_on_its_own_when_pulled_shut\n  - depends on: frequency of door_locks_on_ordinary_pull_without_further_action across ordinary closures\n<END_CONCEPT_TRACE>\n<END_SCRATCHPAD>",
+  "program_attempts": [
+    {
+      "ok": true,
+      "attempt": 0
+    }
+  ],
+  "program": "var model = function() {\n  // Effective latch resistance combines door alignment and weather-seal\n  // compression. The values below are illustrative, not measurements.\n  var door_alignment_and_closing_resistance = mem(function(door) {\n    return flip(0.4) ? 'high' : 'low';\n  });\n\n  var force_required_for_full_latch_engagement = mem(function(door) {\n    // Effective closing force at the latch, in newtons (N).\n    return door_alignment_and_closing_resistance(door) === 'high'\n      ? uniform(23, 35)\n      : uniform(8, 18);\n  });\n\n  var ordinary_pull_closing_force = function() {\n    // Effective closing force at the latch, in newtons (N).\n    return uniform(15, 30);\n  };\n\n  var locking_mechanism_type = mem(function(door) {\n    // Latching alone does not secure a door with a manual lock.\n    return flip(0.5) ? 'automatic' : 'manual';\n  });\n\n  var latch_fully_engages_on_ordinary_pull = function(door, closing_force) {\n    return closing_force >= force_required_for_full_latch_engagement(door);\n  };\n\n  var ordinary_pull_latching_frequency = function(door, pull_forces) {\n    return mean(map(function(force) {\n      return latch_fully_engages_on_ordinary_pull(door, force) ? 1 : 0;\n    }, pull_forces));\n  };\n\n  var ordinary_pulls = mem(function(door) {\n    return mapN(function(i) { return ordinary_pull_closing_force(); }, 100);\n  });\n\n  var extra_pressure_routinely_required = function(door) {\n    // Treat extra pressure as routine if at least 20% of pulls fail to latch.\n    return ordinary_pull_latching_frequency(door, ordinary_pulls(door)) <= 0.8;\n  };\n\n  var landlord_familiarity_with_door = mem(function(door) {\n    return flip(0.9);\n  });\n\n  var landlord_says_pressure_required_until_latch_fully_engages = function(door) {\n    // An unfamiliar landlord's warning is modeled as uninformative.\n    var warning_probability = landlord_familiarity_with_door(door)\n      ? (extra_pressure_routinely_required(door) ? 0.9 : 0.1)\n      : 0.5;\n    return flip(warning_probability);\n  };\n\n  var door_locks_on_ordinary_pull_without_further_action = function(door, closing_force) {\n    return latch_fully_engages_on_ordinary_pull(door, closing_force)\n      && locking_mechanism_type(door) === 'automatic';\n  };\n\n  var locks_easily_on_its_own_when_pulled_shut = function(door) {\n    // \"Easily\" means at least 90 of 100 ordinary pulls leave it locked.\n    var locked_count = sum(map(function(force) {\n      return door_locks_on_ordinary_pull_without_further_action(door, force) ? 1 : 0;\n    }, ordinary_pulls(door)));\n    return locked_count >= 90;\n  };\n\n  // CONDITIONS\n  // The landlord says, \"You will need to apply pressure to the door until the latch fully engages.\"\n  condition(landlord_says_pressure_required_until_latch_fully_engages('apartment_door'));\n\n  // QUERIES\n  // Query 1: Does the door lock easily on its own?\n  return {\n    query1: locks_easily_on_its_own_when_pulled_shut('apartment_door')\n  };\n};",
+  "posterior": [
+    {
+      "value": {
+        "query1": false
+      },
+      "prob": 0.932
+    },
+    {
+      "value": {
+        "query1": true
+      },
+      "prob": 0.068
+    }
+  ],
+  "p_yes": 0.068,
+  "prediction": "no",
+  "correct": true
+}

@@ -1,0 +1,36 @@
+{
+  "item_id": "clarity-04",
+  "maxim": "clarity",
+  "participant": 0,
+  "gold": "no",
+  "parse": "<START_LANGUAGE_TO_WEBPPL_CODE>\n// CONDITIONS\nThe landlord says, \"You will need to apply pressure to the door until the latch fully engages.\"\n  // This implies the door does NOT lock easily on its own \u2014 it requires manual pressure to fully engage the latch.\n  // So, in the absence of applied pressure, the latch does not fully engage (i.e., the door does not lock).\n  condition(!locks_easily_on_its_own())\n\n// QUERIES\nQuery 1: Does the door lock easily on its own?\n  locks_easily_on_its_own()\n<END_LANGUAGE_TO_WEBPPL_CODE>",
+  "informal_scores": [
+    7.0,
+    7.0,
+    7.0,
+    7.0,
+    4.0,
+    3.0,
+    3.0,
+    3.0
+  ],
+  "informal": "<START_SCRATCHPAD>\nThe scenario involves a question about whether an apartment door locks automatically when pulled shut, or whether it requires manual intervention (specifically, applying pressure until the latch fully engages). The landlord's statement provides key causal information: the door *does not* lock on its own \u2014 it requires the user to apply pressure to fully engage the latch.\n\nThis implies that the door\u2019s locking behavior is *not* automatic; instead, it is *conditional on user action*. In the absence of applied pressure, the latch remains disengaged, and thus the door does not lock.\n\nWe can model this using a latent property: whether the door locks easily on its own (i.e., without user intervention). This property is binary: either the door locks automatically when shut (e.g., like a spring-loaded or magnetic lock), or it does not (e.g., like a traditional deadbolt or spring-latch that requires force to engage fully). The landlord\u2019s statement directly informs us that the latter is true in this case.\n\nThe query asks whether the door locks easily on its own \u2014 a direct question about this latent property.\n\nCausal structure:\n- The door\u2019s locking mechanism type (e.g., self-locking vs. manual-latch) determines whether it locks easily on its own.\n- The landlord\u2019s statement is *evidence* about that mechanism: if manual pressure is required, then the door does *not* lock easily on its own.\n- The query is answered by inferring the latent property from the condition.\n\nKey concepts:\n- locks_easily_on_its_own: a binary latent property of the door\u2019s mechanism.\n- requires_manual_pressure_to_lock: implied by the landlord\u2019s statement; logically equivalent to !locks_easily_on_its_own.\n- latch_engagement: depends on whether pressure is applied and whether the door locks easily on its own.\n- applied_pressure: user action; in the condition, it is specified that pressure *must be applied*, meaning in the absence of it, the latch does not fully engage.\n\nIn the model, we do not need to simulate pressure application as a random variable here \u2014 the condition directly states the requirement, which constrains the latent property.\n\nThus, the model is simple: the condition asserts that the door does *not* lock easily on its own, and the query asks for that same property.\n\n<START_CONCEPT_TRACE>\n- locks_easily_on_its_own\n  - latent binary property of the door (true = locks automatically when shut; false = requires manual force)\n- requires_manual_pressure_to_lock\n  - depends on: locks_easily_on_its_own\n  - equivalent to !locks_easily_on_its_own\n- latch_engagement\n  - depends on: locks_easily_on_its_own, applied_pressure\n  - fully engages only if (locks_easily_on_its_own is true) OR (applied_pressure is true)\n- applied_pressure\n  - user action; not modeled as random here, but constrained by condition\n- landlord_statement\n  - depends on: requires_manual_pressure_to_lock\n  - the statement \"You will need to apply pressure...\" is true iff requires_manual_pressure_to_lock is true\n</END_CONCEPT_TRACE>\n<END_SCRATCHPAD>",
+  "program_attempts": [
+    {
+      "ok": true,
+      "attempt": 0
+    }
+  ],
+  "program": "var model = function() {\n    // BACKGROUND KNOWLEDGE\n    // locks_easily_on_its_own is a binary latent property of the door:\n    // true = door locks automatically when pulled shut (e.g., spring-loaded or magnetic lock)\n    // false = door requires manual pressure to fully engage the latch (e.g., traditional deadbolt or spring-latch)\n    var locks_easily_on_its_own = flip(0.5); // Prior: equally likely to be self-locking or not\n\n    // requires_manual_pressure_to_lock is logically equivalent to !locks_easily_on_its_own\n    var requires_manual_pressure_to_lock = !locks_easily_on_its_own;\n\n    // latch_engagement: whether the latch fully engages (i.e., door locks) when pulled shut\n    // In this model, we assume no applied_pressure is used unless specified.\n    // latch_engagement = true iff (locks_easily_on_its_own is true) OR (applied_pressure is true)\n    // Since the condition implies pressure is *not* applied (the statement describes what *must* be done, not that it was done),\n    // we assume applied_pressure = false in the scenario unless otherwise stated.\n    var applied_pressure = false; // No pressure applied in the typical shut action\n\n    var latch_engagement = locks_easily_on_its_own || applied_pressure;\n\n    // landlord_statement: the statement \"You will need to apply pressure to the door until the latch fully engages.\"\n    // is true iff the door requires manual pressure to lock (i.e., requires_manual_pressure_to_lock is true)\n    var landlord_statement = requires_manual_pressure_to_lock;\n\n    // CONDITION\n    // The landlord says, \"You will need to apply pressure to the door until the latch fully engages.\"\n    // This implies the statement is true, so we condition on landlord_statement being true.\n    condition(landlord_statement);\n\n    // QUERY\n    // Query 1: Does the door lock easily on its own?\n    // This is exactly the latent variable locks_easily_on_its_own.\n    return {\n        query1: locks_easily_on_its_own\n    };\n};\n// Now we run the model and collect an estimate.",
+  "posterior": [
+    {
+      "value": {
+        "query1": false
+      },
+      "prob": 1
+    }
+  ],
+  "p_yes": 0.0,
+  "prediction": "no",
+  "correct": true
+}

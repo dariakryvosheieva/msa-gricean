@@ -1,0 +1,42 @@
+{
+  "item_id": "clarity-01",
+  "maxim": "clarity",
+  "participant": 0,
+  "gold": "no",
+  "parse": "<START_LANGUAGE_TO_WEBPPL_CODE>\n// CONDITIONS\n// She recounts, \"The lead singer emitted a series of sounds that loosely corresponded to the melody.\"\ncondition(recounted({speaker: 'cathy', report: 'The lead singer emitted a series of sounds that loosely corresponded to the melody.'}))\n\n// QUERIES\n// Query 1: Did the lead singer sing well?\nsang_well({singer: 'lead_singer', show: 'opera'})\n<END_LANGUAGE_TO_WEBPPL_CODE>",
+  "informal_scores": [
+    9.0,
+    8.0,
+    8.0,
+    8.0,
+    8.0,
+    8.0,
+    8.0,
+    8.0
+  ],
+  "informal": "<START_SCRATCHPAD>\nThe listener has just returned from an opera and is describing the lead singer\u2019s performance at that show. Model the quality of that particular performance, rather than the singer\u2019s ability in general. Vocal technique, the difficulty of the part, and how the singer performed that night affect how closely the notes and rhythms follow the intended melody. Tone, breath control, and expression also matter. A singer can take expressive liberties and still sing well, but poor melodic fidelity across a whole phrase is usually evidence against a good performance.\n\nThe listener hears the performance and forms an impression. Familiarity with the piece, acoustics, and personal taste can make that impression differ from the actual quality. The impression and the listener\u2019s speaking style then influence how the listener recounts the performance. Calling the singing \u201ca series of sounds\u201d is literally compatible with any performance, but saying those sounds only \u201cloosely corresponded to the melody\u201d makes the remark a likely criticism. The report is therefore evidence of poor singing, not a direct measurement of it.\n\nFor an illustrative model, give a lead singer at a staged opera a 75% prior probability of singing well. Treat the quoted line as an instance of a dismissive report about melodic fidelity: such reports could occur in 60% of accounts following a poor performance versus 5% following a good one, averaging over differences in perception and speaking style. These are modeling assumptions, not measured frequencies. Under those assumptions, the report lowers the probability that the lead singer sang well to 20%. The most likely answer is no, though an unusually harsh listener or an unconventional interpretation could explain the wording after a good performance.\n\n<START_CONCEPT_TRACE>\n- show_context: performance genre and singer\u2019s role\n- singer_vocal_technique\n  - depends on: show_context\n- part_difficulty\n  - depends on: show_context\n- performance_night_form\n- melodic_fidelity\n  - depends on: singer_vocal_technique, part_difficulty, performance_night_form\n- other_vocal_qualities: tone, breath control, and expression\n  - depends on: singer_vocal_technique, part_difficulty, performance_night_form\n- sang_well\n  - depends on: show_context, melodic_fidelity, other_vocal_qualities\n- listening_conditions\n  - depends on: show_context\n- listener_familiarity_and_taste\n- listener_impression\n  - depends on: melodic_fidelity, other_vocal_qualities, listening_conditions, listener_familiarity_and_taste\n- listener_reporting_style\n- recounted\n  - depends on: listener_impression, listener_reporting_style\n<END_CONCEPT_TRACE>\n<END_SCRATCHPAD>",
+  "program_attempts": [
+    {
+      "ok": true,
+      "attempt": 0
+    }
+  ],
+  "program": "var model = function() {\n  var show_context = function(singer, show) {\n    return {featured_opera_role: singer === 'lead_singer' && show === 'opera'};\n  };\n\n  // Technique, difficulty, and night form are unitless indices.\n  var singer_vocal_technique = mem(function(singer, show) {\n    var context = show_context(singer, show);\n    return gaussian(context.featured_opera_role ? 1.2 : 0.5, 0.5);\n  });\n\n  var part_difficulty = mem(function(singer, show) {\n    var context = show_context(singer, show);\n    return gaussian(context.featured_opera_role ? 0.8 : 0.4, 0.3);\n  });\n\n  var performance_night_form = mem(function(singer, show) {\n    return gaussian(0, 0.5);\n  });\n\n  // Both performance measures are centered, unitless scores.\n  var melodic_fidelity = mem(function(singer, show) {\n    return singer_vocal_technique(singer, show) - part_difficulty(singer, show)\n      + performance_night_form(singer, show) + gaussian(0, 0.3);\n  });\n\n  var other_vocal_qualities = mem(function(singer, show) {\n    // Composite of tone, breath control, and expression.\n    return 0.7 * singer_vocal_technique(singer, show)\n      - 0.3 * part_difficulty(singer, show)\n      + 0.6 * performance_night_form(singer, show) + gaussian(0, 0.4);\n  });\n\n  var sang_well = function({singer, show}) {\n    var context = show_context(singer, show);\n    // This threshold gives the lead opera singer a prior near 75%.\n    var threshold = context.featured_opera_role ? 0.01 : 0;\n    return 0.7 * melodic_fidelity(singer, show)\n      + 0.3 * other_vocal_qualities(singer, show) > threshold;\n  };\n\n  var listening_conditions = mem(function(singer, show) {\n    var context = show_context(singer, show);\n    // Acoustic distortion on the same unitless scale as the scores.\n    return gaussian(0, context.featured_opera_role ? 0.15 : 0.25);\n  });\n\n  var listener_familiarity_and_taste = mem(function(speaker) {\n    return gaussian(0, 0.15);\n  });\n\n  var listener_impression = mem(function(speaker, singer, show) {\n    return 0.7 * melodic_fidelity(singer, show)\n      + 0.3 * other_vocal_qualities(singer, show)\n      + listening_conditions(singer, show)\n      + listener_familiarity_and_taste(speaker);\n  });\n\n  var listener_reporting_style = mem(function(speaker) {\n    return flip(0.20);\n  });\n\n  var recounted = function({speaker, report}) {\n    var dismissive_report = 'The lead singer emitted a series of sounds that loosely corresponded to the melody.';\n    var impression = listener_impression(speaker, 'lead_singer', 'opera');\n    var blunt = listener_reporting_style(speaker);\n    // Illustrative probabilities for this kind of dismissive wording,\n    // rather than probabilities for the exact sequence of words.\n    var probability = impression < 0.12\n      ? (blunt ? 0.95 : 0.75)\n      : (blunt ? 0.02 : 0.005);\n    var used_dismissive_wording = flip(probability);\n    return report === dismissive_report && used_dismissive_wording;\n  };\n\n  // CONDITIONS\n  // She recounts, \"The lead singer emitted a series of sounds that loosely corresponded to the melody.\"\n  condition(recounted({speaker: 'cathy', report: 'The lead singer emitted a series of sounds that loosely corresponded to the melody.'}))\n\n  // QUERIES\n  // Query 1: Did the lead singer sing well?\n  return {query1: sang_well({singer: 'lead_singer', show: 'opera'})};\n};",
+  "posterior": [
+    {
+      "value": {
+        "query1": false
+      },
+      "prob": 0.718
+    },
+    {
+      "value": {
+        "query1": true
+      },
+      "prob": 0.2819999999999999
+    }
+  ],
+  "p_yes": 0.282,
+  "prediction": "no",
+  "correct": true
+}

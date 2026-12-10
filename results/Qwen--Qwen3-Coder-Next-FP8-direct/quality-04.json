@@ -1,0 +1,10 @@
+{
+  "item_id": "quality-04",
+  "maxim": "quality",
+  "question": "Does Alex really mean the cake was a success?",
+  "gold": "no",
+  "prompt": "Read the background and what was said, then answer the question.\nAnswer from the perspective of someone who heard the remark, not as a linguist.\nReply with one word: yes or no.\n\nBackground: You and your friend Alex spent the afternoon baking a cake. It comes out of the oven completely collapsed.\n\nWhat was said:\nAlex says, \"Well, that was a triumph.\"\n\nQuestion: Does Alex really mean the cake was a success?\n",
+  "raw": "No",
+  "prediction": "no",
+  "correct": true
+}
