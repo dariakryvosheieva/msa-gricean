@@ -1,0 +1,42 @@
+{
+  "item_id": "relevance-01",
+  "maxim": "relevance",
+  "participant": 0,
+  "gold": "yes",
+  "parse": "<START_LANGUAGE_TO_WEBPPL_CODE>\n// CONDITIONS\n// Alice replies, \"It's right here on the desk.\"\ncondition(replies({speaker: 'alice', listener: 'you', request: 'borrow_alices_pen', utterance: \"It's right here on the desk.\"}))\n\n// QUERIES\n// Query 1: Is Alice allowing you to use her pen?\nallows_use({owner: 'alice', borrower: 'you', item: 'alices_pen'})\n<END_LANGUAGE_TO_WEBPPL_CODE>",
+  "informal_scores": [
+    8.0,
+    8.0,
+    8.0,
+    8.0,
+    7.0,
+    7.0,
+    7.0,
+    7.0
+  ],
+  "informal": "<START_SCRATCHPAD>\nJust before an exam, a person who has forgotten their pen needs one right away. They ask Alice to borrow hers. The request is for temporary use, not for ownership, and it makes Alice\u2019s pen the most likely referent of \u201cit\u201d in her reply.\n\nAlice\u2019s decision to allow borrowing depends on whether she has a pen available, whether she needs it herself, and how willing she is to lend it. A pen on the desk is easy for the borrower to reach, but its location alone does not establish permission. The key evidence is that Alice points out its location **in response to a request to borrow it**. If she is granting permission, telling the borrower where to find it is a natural way to help them take it without explicitly saying \u201cyes.\u201d If she is refusing, a bare location statement is less natural: she would usually say no or explain that she needs the pen. Still, she could be answering literally or expecting the borrower to wait, so permission is not certain.\n\nFor a simple model, use illustrative probabilities rather than measured frequencies. Before hearing the reply, assign a 60% chance of permission for an ordinary pen-borrowing request in this setting, averaged over whether Alice needs the pen herself. When the pen is on the desk, give a location-only reply a 40% chance if she grants permission and a 5% chance if she does not. These are probabilities per request, not rates over time. The reply model should distinguish the act of giving a location from the words used to express it: \u201cright here on the desk\u201d is a likely realization when Alice is indicating a nearby pen on the desk. Conditioning on that reply makes permission likely, though not explicit.\n\n<START_CONCEPT_TRACE>\n- exam_context: an exam is about to start\n- borrower_has_pen: whether the borrower brought a pen\n- borrower_needs_pen\n  - depends on: exam_context, borrower_has_pen\n- pen_location: where the owner's pen is, if present\n- pen_accessible\n  - depends on: pen_location\n- owner_needs_pen\n  - depends on: exam_context\n- owner_willingness_to_lend\n- borrowing_request: the borrower asks the owner for temporary use of the pen\n  - depends on: borrower_needs_pen\n- allows_use: whether the owner grants the borrower permission to use the item\n  - depends on: borrowing_request, pen_accessible, owner_needs_pen, owner_willingness_to_lend\n- reply_strategy: explicit permission, location-only guidance, refusal, or another response\n  - depends on: borrowing_request, allows_use, pen_accessible\n- replies: whether the speaker gives the specified utterance to the listener in response to the request\n  - depends on: borrowing_request, reply_strategy, pen_location\n<END_CONCEPT_TRACE>\n<END_SCRATCHPAD>",
+  "program_attempts": [
+    {
+      "ok": true,
+      "attempt": 0
+    }
+  ],
+  "program": "var model = function() {\n  // The exam is about to start, and the borrower forgot their pen.\n  var exam_context = true;\n  var borrower_has_pen = false;\n  var borrower_needs_pen = exam_context && !borrower_has_pen;\n\n  var borrowing_request = function(speaker, listener, request) {\n    return borrower_needs_pen && speaker === 'alice' &&\n      listener === 'you' && request === 'borrow_alices_pen';\n  };\n\n  // Illustrative probabilities per request, not rates over time.\n  var pen_location = categorical({\n    vs: ['desk', 'bag', 'absent'],\n    ps: [0.80, 0.15, 0.05]\n  });\n  var pen_accessible = pen_location !== 'absent';\n  var owner_needs_pen = flip(exam_context ? 0.40 : 0.10);\n\n  // Baseline probability of lending when Alice does not need the pen.\n  var owner_willingness_to_lend = categorical({\n    vs: [0.75, 0.85],\n    ps: [0.50, 0.50]\n  });\n\n  var allows_use = mem(function(args) {\n    var request_made = borrowing_request(\n      args.owner, args.borrower, 'borrow_alices_pen');\n    // Averaging over Alice's need and willingness gives a 0.60\n    // permission probability when the pen is available.\n    return args.item === 'alices_pen' && request_made &&\n      pen_accessible &&\n      flip(owner_willingness_to_lend - (owner_needs_pen ? 0.50 : 0));\n  });\n\n  var reply_strategy = mem(function(speaker, listener, request) {\n    var asked = borrowing_request(speaker, listener, request);\n    var permission = allows_use({\n      owner: speaker, borrower: listener, item: 'alices_pen'\n    });\n    return !asked ? 'other' :\n      !pen_accessible ? 'refusal' :\n      permission ? categorical({\n        vs: ['explicit_permission', 'location_only', 'other'],\n        ps: [0.55, 0.40, 0.05]\n      }) : categorical({\n        vs: ['refusal', 'location_only', 'other'],\n        ps: [0.90, 0.05, 0.05]\n      });\n  });\n\n  // Separate the conversational strategy from its wording.\n  var reply_utterance = mem(function(speaker, listener, request) {\n    var strategy = reply_strategy(speaker, listener, request);\n    return strategy === 'explicit_permission' ? \"Yes, go ahead.\" :\n      strategy === 'refusal' ? \"Sorry, I can't lend it.\" :\n      strategy === 'location_only' ?\n        (pen_location === 'desk' ?\n          (flip(0.80) ? \"It's right here on the desk.\" : \"It's on the desk.\") :\n          \"It's in my bag.\") :\n      \"Just a moment.\";\n  });\n\n  var replies = function(args) {\n    return borrowing_request(args.speaker, args.listener, args.request) &&\n      reply_utterance(args.speaker, args.listener, args.request) === args.utterance;\n  };\n\n  // CONDITIONS\n  // Alice replies, \"It's right here on the desk.\"\n  condition(replies({speaker: 'alice', listener: 'you', request: 'borrow_alices_pen', utterance: \"It's right here on the desk.\"}))\n\n  // QUERIES\n  // Query 1: Is Alice allowing you to use her pen?\n  return {\n    query1: allows_use({owner: 'alice', borrower: 'you', item: 'alices_pen'})\n  };\n};\n\n\n// Permission is implied, not explicit: posterior probability is about 92%.",
+  "posterior": [
+    {
+      "value": {
+        "query1": true
+      },
+      "prob": 0.934
+    },
+    {
+      "value": {
+        "query1": false
+      },
+      "prob": 0.06599999999999999
+    }
+  ],
+  "p_yes": 0.934,
+  "prediction": "yes",
+  "correct": true
+}

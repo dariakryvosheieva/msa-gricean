@@ -1,0 +1,10 @@
+{
+  "item_id": "clarity-02",
+  "maxim": "clarity",
+  "question": "Did they go running before rehearsing for the performance?",
+  "gold": "yes",
+  "prompt": "Read the background and what was said, then answer the question.\nAnswer from the perspective of someone who heard the remark, not as a linguist.\nReply with one word: yes or no.\n\nBackground: You ask your friend what they did yesterday.\n\nWhat was said:\nThey reply, \"I went running and rehearsed for my upcoming piano performance.\"\n\nQuestion: Did they go running before rehearsing for the performance?\n",
+  "raw": "yes",
+  "prediction": "yes",
+  "correct": true
+}

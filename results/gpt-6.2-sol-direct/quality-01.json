@@ -1,0 +1,10 @@
+{
+  "item_id": "quality-01",
+  "maxim": "quality",
+  "question": "Does your friend honestly think the weather is lovely?",
+  "gold": "no",
+  "prompt": "Read the background and what was said, then answer the question.\nAnswer from the perspective of someone who heard the remark, not as a linguist.\nReply with one word: yes or no.\n\nBackground: You and a friend are standing outside in a heavy rainstorm, both soaked through.\n\nWhat was said:\nYour friend says, \"Lovely weather we're having.\"\n\nQuestion: Does your friend honestly think the weather is lovely?\n",
+  "raw": "no",
+  "prediction": "no",
+  "correct": true
+}

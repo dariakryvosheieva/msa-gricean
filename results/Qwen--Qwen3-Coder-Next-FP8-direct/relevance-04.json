@@ -1,0 +1,10 @@
+{
+  "item_id": "relevance-04",
+  "maxim": "relevance",
+  "question": "Is Liam accepting the cake?",
+  "gold": "no",
+  "prompt": "Read the background and what was said, then answer the question.\nAnswer from the perspective of someone who heard the remark, not as a linguist.\nReply with one word: yes or no.\n\nBackground: At dinner, a host offers Liam another slice of cake.\n\nWhat was said:\nLiam says, \"I'm full.\"\n\nQuestion: Is Liam accepting the cake?\n",
+  "raw": "No",
+  "prediction": "no",
+  "correct": true
+}

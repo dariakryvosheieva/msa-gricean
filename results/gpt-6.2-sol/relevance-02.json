@@ -1,0 +1,42 @@
+{
+  "item_id": "relevance-02",
+  "maxim": "relevance",
+  "participant": 0,
+  "gold": "yes",
+  "parse": "<START_LANGUAGE_TO_WEBPPL_CODE>\n// CONDITIONS\n// Someone approaches and points at the chair asking, \"Is anyone sitting here?\"\ncondition(approaches('person', 'table') && points_at('person', 'chair') && asks_whether_chair_is_occupied('person', 'chair'))\n\n// QUERIES\n// Query 1: Do they want to take the chair?\nwants_to_take_chair('person', 'chair')\n<END_LANGUAGE_TO_WEBPPL_CODE>",
+  "informal_scores": [
+    7.0,
+    7.0,
+    7.0,
+    7.0,
+    7.0,
+    7.0,
+    6.0,
+    6.0
+  ],
+  "informal": "<START_SCRATCHPAD>\nA group is seated at a table, and exactly one chair is physically empty. An empty chair is not necessarily available: someone may be saving it for a person who has stepped away. A newcomer can see that the chair is empty without knowing whether it is claimed.\n\nThe newcomer\u2019s immediate goal drives their behavior. They might want to sit in the chair at this table, move it to another table, or check availability for someone else without intending to use it themselves. For the query, \u201ctake the chair\u201d means claiming it for their own use, whether they sit there or move it. The question alone does not distinguish those two intentions.\n\nModel the goal once per encounter. As an illustrative prior for a newcomer near a table with a visibly empty chair, assign probabilities of 50% to sitting there, 20% to moving the chair for their own use, and 30% to other goals. Someone who wants the chair is more likely to approach the table, point to identify the chair, and ask whether it is occupied before using it. These actions are related: approaching makes it easier to address the seated group, and pointing clarifies which chair \u201chere\u201d refers to. The question is especially useful when the newcomer is unsure whether the chair is reserved.\n\nAs an illustrative per-encounter likelihood, the full sequence of approaching, pointing, and asking might occur in 60% of encounters where the newcomer wants the chair for themselves, versus 10% of encounters with other goals. These are modeling assumptions, not measured frequencies. Observing all three actions therefore makes it likely that the newcomer wants the chair, but it does not establish that they will take it or that the group will let them.\n\n<START_CONCEPT_TRACE>\n- table_seating_state\n  - includes: a seated group and exactly one physically empty chair\n- chair_claim_status\n  - depends on: table_seating_state\n- perceived_chair_availability\n  - depends on: table_seating_state, chair_claim_status\n  - represents the newcomer\u2019s uncertain judgment based on visible or social cues\n- immediate_goal\n  - depends on: perceived_chair_availability\n- wants_to_take_chair(person, chair)\n  - depends on: immediate_goal\n- approaches(person, table)\n  - depends on: immediate_goal, perceived_chair_availability\n- points_at(person, chair)\n  - depends on: immediate_goal, approaches, table_seating_state\n- asks_whether_chair_is_occupied(person, chair)\n  - depends on: immediate_goal, perceived_chair_availability, approaches, points_at\n<END_CONCEPT_TRACE>\n<END_SCRATCHPAD>",
+  "program_attempts": [
+    {
+      "ok": true,
+      "attempt": 0
+    }
+  ],
+  "program": "var model = function() {\n  // A group is seated at the table, and exactly one chair is physically empty.\n  var table_seating_state = {\n    group_seated: true,\n    empty_chair_count: 1, // chairs\n    empty_chair: 'chair'\n  };\n\n  var visibly_empty = function(seat) {\n    return table_seating_state.empty_chair_count === 1 &&\n      table_seating_state.empty_chair === seat;\n  };\n\n  // An empty chair can still be saved for someone. All probabilities\n  // below are illustrative per-encounter assumptions, not measured rates.\n  var chair_claim_status = mem(function(seat) {\n    return visibly_empty(seat) ? flip(0.25) : true;\n  });\n\n  // This is a judgment based on cues, not knowledge of the true claim.\n  var perceived_chair_availability = mem(function(visitor, seat) {\n    return !visibly_empty(seat) ? 'uncertain' :\n      (flip(chair_claim_status(seat) ? 0.20 : 0.60) ?\n        'likely_available' : 'uncertain');\n  });\n\n  var immediate_goal = mem(function(visitor, seat) {\n    var likely_available =\n      perceived_chair_availability(visitor, seat) === 'likely_available';\n    // Averaging over perceived availability gives a 50/20/30 prior.\n    return categorical({\n      ps: likely_available ? [0.55, 0.25, 0.20] : [0.45, 0.15, 0.40],\n      vs: ['sit_here', 'move_for_own_use', 'other']\n    });\n  });\n\n  var wants_to_take_chair = function(visitor, seat) {\n    var goal = immediate_goal(visitor, seat);\n    return goal === 'sit_here' || goal === 'move_for_own_use';\n  };\n\n  var approaches = mem(function(visitor, destination) {\n    var seat = table_seating_state.empty_chair;\n    var wants = wants_to_take_chair(visitor, seat);\n    var likely_available =\n      perceived_chair_availability(visitor, seat) === 'likely_available';\n    return destination === 'table' && table_seating_state.group_seated &&\n      flip(wants ? (likely_available ? 0.95 : 0.90) : 0.50);\n  });\n\n  var points_at = mem(function(visitor, seat) {\n    return visibly_empty(seat) && approaches(visitor, 'table') &&\n      flip(wants_to_take_chair(visitor, seat) ? 0.85 : 0.50);\n  });\n\n  var asks_whether_chair_is_occupied = mem(function(visitor, seat) {\n    var wants = wants_to_take_chair(visitor, seat);\n    var uncertain = perceived_chair_availability(visitor, seat) === 'uncertain';\n    var base_probability = wants ? (uncertain ? 0.85 : 0.70) :\n      (uncertain ? 0.50 : 0.35);\n    // Pointing helps establish which chair \"here\" refers to.\n    return approaches(visitor, 'table') &&\n      flip(points_at(visitor, seat) ? base_probability : 0.5 * base_probability);\n  });\n\n  // CONDITIONS\n  // Someone approaches and points at the chair asking, \"Is anyone sitting here?\"\n  condition(approaches('person', 'table') && points_at('person', 'chair') && asks_whether_chair_is_occupied('person', 'chair'))\n\n  // QUERIES\n  // Query 1: Do they want to take the chair?\n  return {query1: wants_to_take_chair('person', 'chair')};\n};\n\n// Exact posterior under these assumptions: about 93% that they want the chair.",
+  "posterior": [
+    {
+      "value": {
+        "query1": true
+      },
+      "prob": 0.95
+    },
+    {
+      "value": {
+        "query1": false
+      },
+      "prob": 0.05
+    }
+  ],
+  "p_yes": 0.95,
+  "prediction": "yes",
+  "correct": true
+}

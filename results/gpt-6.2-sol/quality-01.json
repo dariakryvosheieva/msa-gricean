@@ -1,0 +1,42 @@
+{
+  "item_id": "quality-01",
+  "maxim": "quality",
+  "participant": 0,
+  "gold": "no",
+  "parse": "<START_LANGUAGE_TO_WEBPPL_CODE>\n// CONDITIONS\n// Your friend says, \"Lovely weather we're having.\"\ncondition(says({speaker: 'friend', utterance: \"Lovely weather we're having.\"}))\n\n// QUERIES\n// Query 1: Does your friend honestly think the weather is lovely?\nbelieves({person: 'friend', proposition: 'the current weather is lovely'})\n<END_LANGUAGE_TO_WEBPPL_CODE>",
+  "informal_scores": [
+    9.0,
+    9.0,
+    9.0,
+    8.0,
+    8.0,
+    8.0,
+    7.0,
+    6.0
+  ],
+  "informal": "<START_SCRATCHPAD>\nThe actual weather and the speaker\u2019s opinion of it are separate. Heavy rain makes it more likely that people standing outside will get soaked, depending on how long they have been exposed and whether they have shelter. Here, the heavy rain and the fact that both friends are soaked through are given background facts. Because the friends are standing together, each can reasonably expect the other to notice the downpour and understand what the remark refers to.\n\nA person\u2019s honest appraisal depends on the weather, how it is affecting them, and their personal tastes. Most people would not call a heavy downpour lovely while standing in it soaked, but someone who enjoys storms might genuinely do so. As an illustrative prior, the model could assign a 10% probability of a genuinely positive appraisal in those circumstances. This is a modeling assumption, not a measured frequency.\n\nThe speaker\u2019s appraisal, conversational style, and sense of what the listener can see shape what they say. A speaker who genuinely likes the weather might praise it sincerely. A speaker who dislikes it might complain directly, say nothing, or give it exaggerated praise as a joke. Sarcastic praise is more likely when the unpleasant conditions are obvious to both people: the listener can recognize the mismatch between \u201cLovely weather we're having\u201d and their shared experience of being drenched.\n\nFor example, per conversational opportunity, the model could assign a 15% chance of this exact remark if the speaker genuinely likes the weather, and a 25% chance if the speaker dislikes it and the unpleasantness is obvious to both friends. The remaining probability covers other remarks or silence. With these illustrative assumptions, hearing the remark leaves about a 6% probability that the friend honestly thinks the weather is lovely. The exact estimate depends on the assumed preferences and speaking habits, but sarcasm is the more likely interpretation.\n\n<START_CONCEPT_TRACE>\n- current_weather\n- outdoor_exposure\n  - Includes time outside and available shelter.\n- soaked_through\n  - depends on: current_weather, outdoor_exposure\n- weather_preferences\n- conversational_style\n- shared_awareness_of_conditions\n  - depends on: current_weather, outdoor_exposure, soaked_through\n- believes\n  - For \u201cthe current weather is lovely,\u201d represents the speaker\u2019s honest appraisal.\n  - depends on: current_weather, soaked_through, weather_preferences\n- communicative_intent\n  - Includes sincere praise, sarcastic praise, and other responses.\n  - depends on: believes, shared_awareness_of_conditions, conversational_style\n- says\n  - Indicates whether the speaker produces the specified utterance.\n  - depends on: communicative_intent, conversational_style\n<END_CONCEPT_TRACE>\n<END_SCRATCHPAD>",
+  "program_attempts": [
+    {
+      "ok": true,
+      "attempt": 0
+    }
+  ],
+  "program": "var model = function() {\n  // Given background facts: both friends are outside in heavy rain,\n  // are directly exposed to it, and are already soaked through.\n  var current_weather = 'heavy rain';\n  var outdoor_exposure = {\n    standing_together: true,\n    directly_exposed: true,\n    rain_has_soaked_both: true\n  };\n\n  var soaked_through = function() {\n    return current_weather === 'heavy rain' &&\n      outdoor_exposure.directly_exposed &&\n      outdoor_exposure.rain_has_soaked_both;\n  };\n\n  var shared_awareness_of_conditions = function() {\n    return outdoor_exposure.standing_together &&\n      current_weather === 'heavy rain' &&\n      soaked_through();\n  };\n\n  // All probabilities are illustrative and unitless.\n  // Assume 10% of people enjoy heavy rain even when soaked.\n  var weather_preferences = mem(function(person) {\n    return {enjoys_heavy_rain_while_soaked: flip(0.10)};\n  });\n\n  var conversational_style = mem(function(speaker) {\n    return flip(0.50) ? 'playful' : 'plainspoken';\n  });\n\n  var believes = function(args) {\n    return args.proposition === 'the current weather is lovely' &&\n      current_weather === 'heavy rain' &&\n      soaked_through() &&\n      weather_preferences(args.person).enjoys_heavy_rain_while_soaked;\n  };\n\n  var communicative_intent = mem(function(speaker) {\n    var likes_weather = believes({\n      person: speaker,\n      proposition: 'the current weather is lovely'\n    });\n    var playful = conversational_style(speaker) === 'playful';\n\n    // Probabilities are per conversational opportunity.\n    return likes_weather\n      ? (flip(0.30) ? 'sincere praise' : 'other')\n      : (flip(shared_awareness_of_conditions()\n          ? (playful ? 0.60 : 0.40)\n          : (playful ? 0.10 : 0.02))\n        ? 'sarcastic praise' : 'other');\n  });\n\n  var spoken_utterance = mem(function(speaker) {\n    var intent = communicative_intent(speaker);\n    var playful = conversational_style(speaker) === 'playful';\n    // Either kind of praise can use this wording; other responses\n    // include different remarks and silence.\n    var exact_wording_probability = intent === 'sincere praise'\n      ? (playful ? 0.60 : 0.40)\n      : (intent === 'sarcastic praise' ? 0.50 : 0);\n    return flip(exact_wording_probability)\n      ? \"Lovely weather we're having.\"\n      : 'other response or silence';\n  });\n\n  var says = function(args) {\n    return spoken_utterance(args.speaker) === args.utterance;\n  };\n\n  // Your friend says, \"Lovely weather we're having.\"\n  condition(says({speaker: 'friend', utterance: \"Lovely weather we're having.\"}))\n\n  // Query 1: Does your friend honestly think the weather is lovely?\n  return {\n    query1: believes({person: 'friend', proposition: 'the current weather is lovely'})\n  };\n};\n\n\n// Under these assumptions, query1 is true with probability 6.25%.",
+  "posterior": [
+    {
+      "value": {
+        "query1": false
+      },
+      "prob": 0.938
+    },
+    {
+      "value": {
+        "query1": true
+      },
+      "prob": 0.06199999999999999
+    }
+  ],
+  "p_yes": 0.062,
+  "prediction": "no",
+  "correct": true
+}

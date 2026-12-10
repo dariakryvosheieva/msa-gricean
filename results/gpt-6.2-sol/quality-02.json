@@ -1,0 +1,58 @@
+{
+  "item_id": "quality-02",
+  "maxim": "quality",
+  "participant": 0,
+  "gold": "yes",
+  "parse": "<START_LANGUAGE_TO_WEBPPL_CODE>\n// CONDITIONS\n// The defendant answers, \"My company had an account there for about six months.\"\ncondition(answers({speaker: 'defendant', utterance: 'My company had an account there for about six months.'}))\n\n// QUERIES\n// Query 1: Assuming the defendant is being cooperative, can we conclude that they never had a personal account in a Swiss bank?\ncondition(is_cooperative('defendant'))\n!ever_had_personal_bank_account({person: 'defendant', bank_country: 'Switzerland'})\n<END_LANGUAGE_TO_WEBPPL_CODE>",
+  "informal_scores": [
+    8.0,
+    8.0,
+    8.0,
+    8.0,
+    8.0,
+    7.0,
+    7.0,
+    7.0
+  ],
+  "informal": "<START_SCRATCHPAD>\nModel personal and company accounts separately. For each person and bank country, draw whether the person has ever held a personal account there, including accounts that are now closed. Separately, draw whether an affiliated company has held an account there and, if so, for how long, measured in months. Shared factors such as international business ties can make both kinds of account more likely, but a company account does not by itself establish that the person held a personal account. \u201cAbout six months\u201d is a rounded report of the company account\u2019s duration, not an exact measurement.\n\nThe court setting and the wording of the question affect how the defendant interprets \u201cyou\u201d: the lawyer is most naturally asking about the defendant personally, but the defendant could interpret the question as also covering accounts held through their business. Cooperation makes a truthful and relevant answer more likely. Under the personal interpretation, a cooperative defendant who has held a personal account would usually mention it; one who never held such an account might mention the company account to clarify the distinction. Under the broader interpretation, the defendant might report the company account without addressing personal ownership at all. Even a cooperative speaker can give an incomplete answer.\n\nThe model therefore needs prior probabilities for account ownership and question interpretation, plus probabilities for giving a direct answer, volunteering company information, or omitting personal ownership under each interpretation. The scenario supplies no numerical rates; the key assumption is that a company-only reply is more likely when there was no personal account, but still has nonzero probability when there was one. Observing the reply and conditioning on cooperation can thus support the inference that the defendant never had a personal Swiss account, but cannot establish it. The query is the posterior probability of that claim.\n\n<START_CONCEPT_TRACE>\n- international_financial_ties\n- ever_had_personal_bank_account\n  - depends on: international_financial_ties, person, bank_country\n- affiliated_company_had_bank_account\n  - depends on: international_financial_ties, person, bank_country\n- company_account_duration_months\n  - depends on: affiliated_company_had_bank_account\n- hearing_question\n  - includes: court setting, addressee, bank country, and lifetime scope\n- is_cooperative\n- interpreted_account_scope\n  - depends on: hearing_question\n- spoken_response\n  - depends on: hearing_question, interpreted_account_scope, is_cooperative, ever_had_personal_bank_account, affiliated_company_had_bank_account, company_account_duration_months\n- answers\n  - depends on: spoken_response, speaker, utterance\n- posterior_probability_of_no_personal_account\n  - depends on: ever_had_personal_bank_account, conditioned on answers and is_cooperative\n<END_CONCEPT_TRACE>\n<END_SCRATCHPAD>",
+  "program_attempts": [
+    {
+      "ok": false,
+      "attempt": 0,
+      "error": "webppl failed (exit 1): ReferenceError: posterior is not defined"
+    },
+    {
+      "ok": false,
+      "attempt": 1,
+      "error": "webppl failed (exit 1): ReferenceError: posterior is not defined"
+    },
+    {
+      "ok": false,
+      "attempt": 2,
+      "error": "webppl failed (exit 1): ReferenceError: posterior is not defined"
+    },
+    {
+      "ok": false,
+      "attempt": 3,
+      "error": "webppl failed (exit 1): ReferenceError: posterior is not defined"
+    }
+  ],
+  "program": "var model = function() {\n  var hearing_question = {\n    setting: 'court',\n    addressee: 'defendant',\n    bank_country: 'Switzerland',\n    time_scope: 'ever',\n    wording: 'Have you ever had an account in a Swiss bank?'\n  };\n\n  // The scenario gives no numerical rates, so these probabilities are illustrative.\n  var international_financial_ties = mem(function(person, country) {\n    return flip(0.20);\n  });\n\n  var ever_had_personal_bank_account = mem(function(args) {\n    // Lifetime ownership includes accounts that have since closed.\n    return flip(international_financial_ties(args.person, args.bank_country)\n      ? 0.30 : 0.04);\n  });\n\n  var affiliated_company_had_bank_account = mem(function(person, country) {\n    return flip(international_financial_ties(person, country) ? 0.50 : 0.08);\n  });\n\n  var company_account_duration_months = mem(function(person, country) {\n    // Duration in whole months. Zero denotes no company account.\n    return affiliated_company_had_bank_account(person, country)\n      ? 1 + randomInteger(24)\n      : 0;\n  });\n\n  var is_cooperative = mem(function(speaker) {\n    return flip(0.85);\n  });\n\n  var interpreted_account_scope = mem(function(question) {\n    return flip(question.setting === 'court' ? 0.90 : 0.75)\n      ? 'personal'\n      : 'personal_or_company';\n  });\n\n  var spoken_response = mem(function(speaker) {\n    var country = hearing_question.bank_country;\n    var personal_scope = interpreted_account_scope(hearing_question) === 'personal';\n    var cooperative = is_cooperative(speaker);\n    var personal_account = ever_had_personal_bank_account({\n      person: speaker,\n      bank_country: country\n    });\n    var company_account = affiliated_company_had_bank_account(speaker, country);\n\n    // Cooperation favors a direct answer, but does not rule out omission.\n    var company_only_probability = !company_account ? 0 :\n      !cooperative ? (personal_account ? 0.70 : 0.40) :\n      personal_scope ? (personal_account ? 0.05 : 0.65) :\n      (personal_account ? 0.50 : 0.75);\n\n    var company_only = flip(company_only_probability);\n    var duration = company_account_duration_months(speaker, country);\n    // A duration within one month of six can be reported as \"about six months.\"\n    var about_six_months = duration >= 5 && duration <= 7;\n\n    return company_only\n      ? (about_six_months\n        ? 'My company had an account there for about six months.'\n        : 'My company had an account there for a different duration.')\n      : (personal_account\n        ? 'Yes, I had a personal account there.'\n        : 'No, I never had a personal account there.');\n  });\n\n  var answers = function(args) {\n    return args.speaker === hearing_question.addressee &&\n      spoken_response(args.speaker) === args.utterance;\n  };\n\n  // CONDITIONS\n  // The defendant answers, \"My company had an account there for about six months.\"\n  condition(answers({speaker: 'defendant', utterance: 'My company had an account there for about six months.'}));\n\n  // QUERIES\n  // Query 1: Assuming the defendant is being cooperative, can we conclude that they never had a personal account in a Swiss bank?\n  condition(is_cooperative('defendant'));\n  return {\n    query1: !ever_had_personal_bank_account({person: 'defendant', bank_country: 'Switzerland'})\n  };\n};\n\n\nvar probability = expectation(posterior, function(result) {\n  return result.query1 ? 1 : 0;\n});\n\n// Under these assumptions, the probability is about 97%.\n// The reply supports the inference, but does not establish it.\ndisplay(probability);\nposterior;",
+  "p_yes": 0.972,
+  "prediction": "yes",
+  "correct": true,
+  "posterior": [
+    {
+      "value": {
+        "query1": true
+      },
+      "prob": 0.972
+    },
+    {
+      "value": {
+        "query1": false
+      },
+      "prob": 0.028000000000000004
+    }
+  ]
+}

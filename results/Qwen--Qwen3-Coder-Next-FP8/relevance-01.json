@@ -1,0 +1,36 @@
+{
+  "item_id": "relevance-01",
+  "maxim": "relevance",
+  "participant": 0,
+  "gold": "yes",
+  "parse": "<START_LANGUAGE_TO_WEBPPL_CODE>\n// Alice replies, \"It's right here on the desk.\"\n// This implies Alice is indicating the pen is accessible and implicitly granting permission to use it.\ncondition(alice_allows_use_of_pen({speaker: 'alice', listener: 'me'}))\n<END_LANGUAGE_TO_WEBPPL_CODE>",
+  "informal_scores": [
+    9.0,
+    9.0,
+    8.0,
+    7.0,
+    7.0,
+    7.0,
+    7.0,
+    6.0
+  ],
+  "informal": "<START_SCRATCHPAD>\nThe scenario involves a social interaction where the speaker asks Alice to borrow her pen because they forgot theirs. Alice responds by indicating the pen is on the desk. This response is not just a factual statement\u2014it carries pragmatic meaning: by pointing to the pen's location and not refusing, Alice is implicitly granting permission to use it. This falls under the domain of speech acts and conversational implicature: in natural language, when someone asks to borrow something and the owner indicates the object is available (without reservation), this is conventionally understood as permission being granted.\n\nKey causal factors:\n- Whether Alice possesses the pen (she must, for her statement to be truthful and meaningful in context).\n- Whether Alice\u2019s statement is truthful and consistent with possessing the pen.\n- Whether Alice intends for the listener to take the pen (i.e., whether she is granting permission).\n- Whether the listener interprets Alice\u2019s statement as permission-granting (which depends on standard pragmatic conventions).\n\nThe pen being \"right here on the desk\" implies:\n- The pen is physically accessible.\n- Alice is not hiding or withholding it.\n- She is responding directly to the request in a way that supports access.\n\nIn terms of permission: In everyday English, when someone asks \u201cCan I borrow your pen?\u201d and the owner says \u201cIt\u2019s right here on the desk\u201d (or \u201cIt\u2019s over there\u201d, or \u201cTake it\u201d), this is conventionally interpreted as *yes*\u2014i.e., permission is granted. This is a default implicature unless there\u2019s a reason to think otherwise (e.g., sarcasm, irony, or prior context suggesting refusal). Since no such cues are present, we model the statement as strong evidence that Alice allows the use of the pen.\n\nThus, the central concept is whether Alice *allows the use of her pen*, which is directly inferred from her utterance and context.\n\nWe do not need to model hidden variables like Alice\u2019s internal belief state unless necessary\u2014her utterance + context suffices to infer permission in this conventional setting.\n\n<START_CONCEPT_TRACE>\n- alice_possesses_pen\n  - (binary: whether Alice owns/has physical control of the pen)\n\n- alice_statement_is_truthful\n  - depends on: alice_possesses_pen\n  - (whether Alice\u2019s statement \u201cIt\u2019s right here on the desk\u201d is factually accurate)\n\n- alice_allows_use_of_pen\n  - depends on: alice_statement_is_truthful, alice_possesses_pen\n  - (whether Alice\u2019s statement functions as granting permission; modeled as likely true when the statement is truthful, the pen is accessible, and no contradictory cues exist)\n\n- utterance_interpreted_as_permission\n  - depends on: alice_allows_use_of_pen\n  - (whether the listener infers permission from the utterance, assuming standard pragmatic norms)\n<END_CONCEPT_TRACE>\n<END_SCRATCHPAD>",
+  "program_attempts": [
+    {
+      "ok": true,
+      "attempt": 0
+    }
+  ],
+  "program": "var model = function() {\n  // Background: Alice must possess the pen for her statement to be meaningful and truthful.\n  var alice_possesses_pen = flip(0.95); // High prior: Alice likely has her own pen\n\n  // Alice's statement is only truthful if she possesses the pen and it's actually on the desk.\n  // We model that if she possesses the pen, it's on the desk with high probability.\n  var pen_is_on_desk = alice_possesses_pen ? flip(0.95) : flip(0.05); // If she doesn't possess it, unlikely to be on her desk\n  var alice_statement_is_truthful = alice_possesses_pen && pen_is_on_desk;\n\n  // Alice allows use of her pen if her statement is truthful and she possesses it.\n  // In the absence of contradictory cues (e.g., sarcasm, explicit refusal), a truthful statement indicating accessibility implies permission.\n  var alice_allows_use_of_pen = alice_statement_is_truthful && alice_possesses_pen;\n\n  // CONDITION\n  // Alice replies, \"It's right here on the desk.\"\n  // This implies Alice is indicating the pen is accessible and implicitly granting permission to use it.\n  condition(alice_statement_is_truthful);\n\n  // QUERY\n  // Query 1: Is Alice allowing you to use her pen?\n  return {\n    query1: alice_allows_use_of_pen\n  };\n};\n// Now we run the model and collect an estimate.",
+  "posterior": [
+    {
+      "value": {
+        "query1": true
+      },
+      "prob": 1
+    }
+  ],
+  "p_yes": 1.0,
+  "prediction": "yes",
+  "correct": true
+}

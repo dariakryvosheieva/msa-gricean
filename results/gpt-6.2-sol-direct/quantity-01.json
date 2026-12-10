@@ -1,0 +1,10 @@
+{
+  "item_id": "quantity-01",
+  "maxim": "quantity",
+  "question": "Was every problem easy?",
+  "gold": "no",
+  "prompt": "Read the background and what was said, then answer the question.\nAnswer from the perspective of someone who heard the remark, not as a linguist.\nReply with one word: yes or no.\n\nBackground: You ask a friend about an exam they had yesterday.\n\nWhat was said:\nYour friend says, \"Some problems were easy.\"\n\nQuestion: Was every problem easy?\n",
+  "raw": "no",
+  "prediction": "no",
+  "correct": true
+}

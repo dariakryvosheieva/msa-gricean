@@ -1,0 +1,10 @@
+{
+  "item_id": "clarity-01",
+  "maxim": "clarity",
+  "question": "Did the lead singer sing well?",
+  "gold": "no",
+  "prompt": "Read the background and what was said, then answer the question.\nAnswer from the perspective of someone who heard the remark, not as a linguist.\nReply with one word: yes or no.\n\nBackground: Cathy just came back from an opera show.\n\nWhat was said:\nShe recounts, \"The lead singer emitted a series of sounds that loosely corresponded to the melody.\"\n\nQuestion: Did the lead singer sing well?\n",
+  "raw": "No",
+  "prediction": "no",
+  "correct": true
+}

@@ -1,0 +1,10 @@
+{
+  "item_id": "quantity-03",
+  "maxim": "quantity",
+  "question": "Does Prof. Lee think Sam is a strong philosopher?",
+  "gold": "no",
+  "prompt": "Read the background and what was said, then answer the question.\nAnswer from the perspective of someone who heard the remark, not as a linguist.\nReply with one word: yes or no.\n\nBackground: Sam is applying for a PhD program in philosophy. He asked Prof. Lee for a recommendation letter.\n\nWhat was said:\nProf. Lee writes, \"Sam has excellent handwriting and is always very punctual.\"\n\nQuestion: Does Prof. Lee think Sam is a strong philosopher?\n",
+  "raw": "no",
+  "prediction": "no",
+  "correct": true
+}

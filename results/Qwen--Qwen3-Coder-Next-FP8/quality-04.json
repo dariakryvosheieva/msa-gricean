@@ -1,0 +1,47 @@
+{
+  "item_id": "quality-04",
+  "maxim": "quality",
+  "participant": 0,
+  "gold": "no",
+  "parse": "<START_LANGUAGE_TO_WEBPPL_CODE>\n// Alex says, \"Well, that was a triumph.\"\n// Alex's statement is sarcastic given the cake collapsed, so we model whether Alex's utterance reflects sincere approval.\ncondition(utterance({speaker: 'alex', content: 'Well, that was a triumph.', context: {cake_collapsed: true}}))\n\n// Query 1: Does Alex really mean the cake was a success?\nquery(sincerity({speaker: 'alex', content: 'Well, that was a triumph.', context: {cake_collapsed: true}}))\n<END_LANGUAGE_TO_WEBPPL_CODE>",
+  "informal_scores": [
+    8.0,
+    8.0,
+    7.0,
+    7.0,
+    7.0,
+    4.0,
+    4.0,
+    3.0
+  ],
+  "informal": "<START_SCRATCHPAD>\nThe scenario involves a cake that collapsed after baking, and Alex makes a statement that appears to praise the outcome (\"Well, that was a triumph.\") despite the visible failure (collapsed cake). This suggests sarcasm \u2014 Alex is likely being ironic.\n\nTo model this, we need to capture:\n1. The physical outcome of the baking process \u2014 specifically whether the cake collapsed.\n2. Alex's belief about the cake's quality \u2014 which depends on whether it collapsed (collapsed cakes are typically poor outcomes).\n3. Alex's utterance \u2014 what Alex says \u2014 which can be influenced by their belief and whether they intend to be sincere or sarcastic.\n4. The sincerity of Alex's utterance \u2014 whether Alex really means what they said.\n\nKey causal relationships:\n- Cake collapse is determined by various baking factors (e.g., recipe accuracy, oven temperature, mixing technique, etc.), but in this scenario, it's given as a condition: the cake collapsed.\n- Alex's belief about the cake's success is a function of whether it collapsed: collapsed cakes are unlikely to be considered successful.\n- Alex's utterance is influenced by both their belief and whether they intend to be sarcastic. Even if Alex believes the cake failed, they might say it was a triumph sarcastically.\n- Sincerity is the target query: whether Alex's statement reflects their true belief.\n\nWe assume people generally intend sincerity unless there's evidence to the contrary \u2014 but irony/sarcasm is more likely when there's a stark contrast between the statement and reality (e.g., a collapsed cake being called a \"triumph\").\n\nWe can model sincerity as a latent variable that depends on whether the utterance is contextually appropriate (i.e., whether the cake actually succeeded). When the cake collapsed, sincerity is unlikely \u2014 Alex is probably being sarcastic.\n\nWe need to define:\n- cake_collapsed: boolean, given as true.\n- alex_belief_cake_success: continuous or categorical (e.g., low probability of success if collapsed).\n- alex_utterance: what Alex says \u2014 in this case, fixed as \"Well, that was a triumph.\"\n- alex_sincerity: whether Alex means it sincerely \u2014 high only if belief matches utterance content AND context doesn\u2019t strongly contradict it.\n\nSince the utterance is given and the cake collapsed, sincerity should be low (i.e., Alex is not sincere \u2014 they mean the opposite).\n\nLet\u2019s define the concepts and dependencies.\n\n<START_CONCEPT_TRACE>\n- cake_collapsed\n  - This is a boolean event indicating whether the cake collapsed after baking.\n  - In this scenario, it's given as true.\n\n- alex_belief_cake_success\n  - Alex's subjective probability or rating of how successful the cake was.\n  - Depends on: cake_collapsed (collapsed cakes are typically unsuccessful).\n  - Can be modeled as a distribution: e.g., if cake_collapsed, then belief ~ low (e.g., uniform[0, 0.3]); if not collapsed, belief ~ higher (e.g., uniform[0.5, 1]).\n\n- utterance_content\n  - The literal content of what Alex says \u2014 here, \"Well, that was a triumph.\"\n  - This is fixed in the condition.\n\n- alex_sincerity\n  - Whether Alex's utterance reflects their true belief about the cake.\n  - Depends on: alex_belief_cake_success, utterance_content, cake_collapsed.\n  - If utterance says \"triumph\" (i.e., high success), but belief is low (due to collapse), sincerity is low.\n  - Can be modeled as: high sincerity only if belief and utterance valence match.\n\n- sarcasm_indicator\n  - A derived variable indicating whether the utterance is sarcastic \u2014 essentially the negation of sincerity in this context.\n  - Depends on: alex_sincerity.\n\n- query_sincerity\n  - The query asks whether Alex really means the cake was a success \u2014 i.e., sincerity.\n  - Depends on: alex_sincerity.\n<END_CONCEPT_TRACE>\n<END_SCRATCHPAD>",
+  "program_attempts": [
+    {
+      "ok": false,
+      "attempt": 0,
+      "error": "webppl failed (exit 1): ReferenceError: posterior is not defined"
+    },
+    {
+      "ok": true,
+      "attempt": 1
+    }
+  ],
+  "program": "var model = function() {\n  // Cake collapse is given as true in the scenario.\n  var cake_collapsed = true;\n\n  // Alex's belief about cake success depends on whether the cake collapsed.\n  // If collapsed, belief is low (0 to 0.3); if not collapsed, belief is higher (0.5 to 1).\n  var alex_belief_cake_success = cake_collapsed ? \n    uniform({a: 0, b: 0.3}) : \n    uniform({a: 0.5, b: 1});\n\n  // Alex's utterance content: \"Well, that was a triumph.\"\n  // We encode the semantic content as a binary valence: \"triumph\" implies high success (1), failure implies low success (0).\n  var utterance_valence = 1; // \"triumph\" conveys positive success.\n\n  // Sincerity: whether Alex's utterance reflects their true belief.\n  // High sincerity only if belief and utterance valence align.\n  // Model sincerity as a Bernoulli draw where probability of sincerity is high if belief matches utterance valence.\n  // Specifically, if utterance says \"triumph\" (valence=1), sincerity is high only if belief is high.\n  // If utterance says \"triumph\" but belief is low (as with collapsed cake), sincerity is low.\n  var sincerity_probability = utterance_valence === 1 ? \n    alex_belief_cake_success : // If utterance says success, sincerity ~ belief\n    (1 - alex_belief_cake_success); // If utterance says failure, sincerity ~ (1 - belief)\n\n  var alex_sincerity = bernoulli({p: sincerity_probability});\n\n  // CONDITION: Alex says \"Well, that was a triumph.\" in context where cake collapsed.\n  // This is already encoded via utterance_valence=1 and cake_collapsed=true.\n  // We condition on the utterance being made in this context \u2014 which is already built into the model.\n  condition(utterance({speaker: 'alex', content: 'Well, that was a triumph.', context: {cake_collapsed: true}}));\n\n  // QUERY: Does Alex really mean the cake was a success?\n  // This is exactly alex_sincerity: whether the utterance reflects Alex's true belief that the cake succeeded.\n  return {\n    query1: alex_sincerity\n  };\n};\n\n// Helper function for condition (must be defined before use)\nvar utterance = function(args) {\n  // In this simple model, we assume the utterance condition is always satisfied\n  // because it's given as a fact in the scenario.\n  return true;\n};\n\n// Run inference",
+  "posterior": [
+    {
+      "value": {
+        "query1": false
+      },
+      "prob": 0.848
+    },
+    {
+      "value": {
+        "query1": true
+      },
+      "prob": 0.15199999999999997
+    }
+  ],
+  "p_yes": 0.15199999999999997,
+  "prediction": "no",
+  "correct": true
+}

@@ -1,0 +1,46 @@
+// Helpers the MSA system prompt tells the language model are already defined.
+// maxWith, minWith, sum, map, mapN, any, and reduce come from WebPPL itself.
+
+var argMax = function(f, ar){
+    return maxWith(f, ar)[0]
+};
+
+var max = function(f, ar){
+    return maxWith(f, ar)[1]
+}
+
+var argMin = function(f, ar){
+    return minWith(f, ar)[0]
+};
+
+var min = function(f, ar){
+    return minWith(f, ar)[1]
+}
+
+var mean = function(ar){
+    return sum(ar) / ar.length
+}
+
+var geometric = function(p) {
+    return flip(p) ? 1 + geometric(p) : 1
+};
+
+var any_previous_time_inclusive = function(e , current_t) {
+    return any(function(x) {return x}, mapN(e, current_t))
+}
+
+var any_previous_time_exclusive = function(e , current_t) {
+    return any(function(x) {return x}, mapN(e, current_t - 1))
+}
+
+// Names models often emit that are not WebPPL builtins. mapN(f, n) is the
+// native way to build 0..n-1; range and exists are aliases for that.
+var range = function(a, b) {
+    var start = (b === undefined) ? 0 : a;
+    var count = (b === undefined) ? a : (b - a);
+    return mapN(function(i) { return start + i; }, count);
+};
+
+var exists = function(pred, arr) {
+    return any(pred, arr);
+};

@@ -1,0 +1,42 @@
+{
+  "item_id": "clarity-03",
+  "maxim": "clarity",
+  "participant": 0,
+  "gold": "no",
+  "parse": "<START_LANGUAGE_TO_WEBPPL_CODE>\n// CONDITIONS\n// They write, \"The novel is not uninteresting.\"\ncondition(review_contains({critic: 'critic', book: 'novel', text: 'The novel is not uninteresting.'}))\n\n// QUERIES\n// Query 1: Is the critic giving an enthusiastic endorsement?\nenthusiastic_endorsement({critic: 'critic', book: 'novel'})\n<END_LANGUAGE_TO_WEBPPL_CODE>",
+  "informal_scores": [
+    9.0,
+    8.0,
+    8.0,
+    8.0,
+    8.0,
+    7.0,
+    7.0,
+    7.0
+  ],
+  "informal": "<START_SCRATCHPAD>\nA book critic forms an opinion of a new novel based on its qualities and how well it suits the critic\u2019s tastes. Finding a book interesting is only one part of that opinion: a critic can find a novel engaging without thinking it is good enough to recommend enthusiastically. The critic\u2019s overall appraisal and willingness to recommend the book shape the intended strength of the endorsement. Enthusiastic endorsement means the critic intends to convey strong praise and a strong recommendation, not merely that the book held their interest.\n\nThe critic chooses wording based on that intent and on their writing style. A direct critic who wants to endorse a book enthusiastically will usually express strong praise explicitly. A critic who favors understatement may convey stronger approval with restrained language, and a critic with mixed feelings may use the same language to acknowledge a merit without committing to a recommendation.\n\n\u201cThe novel is not uninteresting\u201d denies that the novel is uninteresting, but it does not say how interesting it is or recommend it to readers. With no surrounding review text or evidence about the critic\u2019s style, the phrase is more likely under a qualified or mildly favorable appraisal than under an enthusiastic endorsement. For example, an illustrative likelihood for a sentence of this kind in one review is 20% under qualified approval and 3% under enthusiastic endorsement, averaging over writing styles. These are modeling assumptions, not measured frequencies. The exact sentence is an observation of the critic\u2019s wording, not a direct observation of their intent. It suggests that the critic is probably not giving an enthusiastic endorsement, while leaving open the possibility of understatement.\n\n<START_CONCEPT_TRACE>\n- novel_qualities\n- critic_tastes\n- critic_writing_style\n- critic_appraisal\n  - depends on: novel_qualities, critic_tastes\n  - includes perceived interestingness and overall merit\n- intended_endorsement_strength\n  - depends on: critic_appraisal\n- review_wording\n  - depends on: critic_appraisal, intended_endorsement_strength, critic_writing_style\n- review_contains\n  - depends on: review_wording and the supplied text\n- enthusiastic_endorsement\n  - depends on: intended_endorsement_strength\n  - inferred by conditioning on review_contains\n<END_CONCEPT_TRACE>\n<END_SCRATCHPAD>",
+  "program_attempts": [
+    {
+      "ok": true,
+      "attempt": 0
+    }
+  ],
+  "program": "var model = function() {\n  // All quality, taste, and appraisal scores are unitless, on a 0\u20131 scale.\n  var novel_qualities = mem(function(book) {\n    return {engagement: uniform(0, 1), craft: uniform(0, 1)};\n  });\n\n  var critic_tastes = mem(function(critic) {\n    return {\n      engagement_fit: uniform(0, 1),\n      craft_fit: uniform(0, 1),\n      interest_weight: uniform(0.25, 0.55)\n    };\n  });\n\n  var critic_writing_style = mem(function(critic) {\n    return flip(0.25) ? 'understated' : 'direct';\n  });\n\n  var critic_appraisal = mem(function(critic, book) {\n    var qualities = novel_qualities(book);\n    var tastes = critic_tastes(critic);\n    var interestingness = 0.7 * qualities.engagement + 0.3 * tastes.engagement_fit;\n    var perceived_craft = 0.7 * qualities.craft + 0.3 * tastes.craft_fit;\n    var overall_merit = tastes.interest_weight * interestingness +\n      (1 - tastes.interest_weight) * perceived_craft;\n    return {interestingness: interestingness, overall_merit: overall_merit};\n  });\n\n  var intended_endorsement_strength = mem(function(critic, book) {\n    var appraisal = critic_appraisal(critic, book);\n    return appraisal.overall_merit >= 0.70 ? 'enthusiastic' :\n      appraisal.overall_merit >= 0.48 ? 'qualified' : 'unfavorable';\n  });\n\n  var observed_sentence = 'The novel is not uninteresting.';\n\n  // Illustrative probabilities per review, not measured frequencies.\n  // Before adjustment for interestingness, the style-weighted probabilities\n  // are 3% under enthusiastic endorsement and 20% under qualified approval.\n  var review_wording = mem(function(critic, book) {\n    var appraisal = critic_appraisal(critic, book);\n    var intent = intended_endorsement_strength(critic, book);\n    var understated = critic_writing_style(critic) === 'understated';\n    var base_probability = intent === 'enthusiastic' ?\n      (understated ? 0.09 : 0.01) :\n      intent === 'qualified' ? (understated ? 0.32 : 0.16) :\n      (understated ? 0.04 : 0.02);\n    // Even a critic who dislikes the book may concede that it held their interest.\n    var phrase_probability = base_probability * (0.5 + appraisal.interestingness);\n    return flip(phrase_probability) ? observed_sentence : 'other wording';\n  });\n\n  var review_contains = function({critic, book, text}) {\n    return review_wording(critic, book) === text;\n  };\n\n  var enthusiastic_endorsement = function({critic, book}) {\n    return intended_endorsement_strength(critic, book) === 'enthusiastic';\n  };\n\n  // CONDITIONS\n  // They write, \"The novel is not uninteresting.\"\n  condition(review_contains({critic: 'critic', book: 'novel', text: 'The novel is not uninteresting.'}));\n\n  // QUERIES\n  // Query 1: Is the critic giving an enthusiastic endorsement?\n  return {query1: enthusiastic_endorsement({critic: 'critic', book: 'novel'})};\n};\n\n// The posterior mass on query1: true is the probability of enthusiastic\n// endorsement. The restrained wording favors qualified approval instead.",
+  "posterior": [
+    {
+      "value": {
+        "query1": false
+      },
+      "prob": 0.96
+    },
+    {
+      "value": {
+        "query1": true
+      },
+      "prob": 0.04000000000000001
+    }
+  ],
+  "p_yes": 0.04000000000000001,
+  "prediction": "no",
+  "correct": true
+}

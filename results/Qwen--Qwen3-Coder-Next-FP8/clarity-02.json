@@ -1,0 +1,67 @@
+{
+  "item_id": "clarity-02",
+  "maxim": "clarity",
+  "participant": 0,
+  "gold": "yes",
+  "parse": "<START_LANGUAGE_TO_WEBPPL_CODE>\n// They reply, \"I went running and rehearsed for my upcoming piano performance.\"\n// This implies a temporal order: running occurred before rehearsing.\n// Since the statement uses \"and\" in a natural language sequence, we assume the first action (running) happened before the second (rehearsing).\ncondition(ran_before_rehearse({athlete: 'friend'}))\n\n// QUERY\nQuery 1: Did they go running before rehearsing for the performance?\n  ran_before_rehearse({athlete: 'friend'})\n<END_LANGUAGE_TO_WEBPPL_CODE>",
+  "informal_scores": [
+    7.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    3.0
+  ],
+  "informal": "<START_SCRATCHPAD>\nThe scenario involves a friend describing two activities they did yesterday: going running and rehearsing for a piano performance. In natural language, when someone says \"I did X and Y\", it typically implies that X happened before Y, unless context suggests otherwise. This is a convention of temporal sequencing in English \u2014 the order of clauses often reflects the chronological order of events.\n\nWe need to model the temporal relationship between two actions: running and rehearsing. Since the friend explicitly states \"I went running and rehearsed...\", this gives us a direct clue about the order of events.\n\nThere is no uncertainty about the temporal order in this scenario \u2014 it's implied by the linguistic structure. However, in a probabilistic model, we might still represent the strength of this implication (e.g., with high probability, running occurred before rehearsing, but not with certainty \u2014 though for simplicity, we can treat it as deterministic here, or model it as a high-probability relation).\n\nKey concepts:\n- The friend performed two actions: running and rehearsing.\n- There is a temporal relation between these actions.\n- Natural language convention suggests the first action mentioned (running) occurred before the second (rehearsing).\n- We want to infer whether `ran_before_rehearse` holds.\n\nSince this is a linguistic inference task rather than a physical or noisy domain (like diving or exams), the model is simpler: the condition directly encodes the temporal ordering implied by the statement.\n\nWe do not need to model intrinsic abilities, performance variability, or scores \u2014 just the temporal relation between two actions.\n\nThe query is a direct question about that relation.\n\n<START_CONCEPT_TRACE>\n- ran_before_rehearse\n  - depends on: linguistic_report (the friend's statement)\n- linguistic_report\n  - depends on: (none \u2014 it's given as a condition)\n<END_CONCEPT_TRACE>\n<END_SCRATCHPAD>",
+  "program_attempts": [
+    {
+      "ok": false,
+      "attempt": 0,
+      "error": "webppl failed (exit 1): \u001b[1mReferenceError: posterior is not defined\u001b[22m"
+    },
+    {
+      "ok": false,
+      "attempt": 1,
+      "error": "webppl failed (exit 1): \u001b[1mError: 0.00 samples/sec is below threshold.\u001b[22m"
+    },
+    {
+      "ok": false,
+      "attempt": 2,
+      "error": "webppl failed (exit 1): \u001b[1mError: 0.00 samples/sec is below threshold.\u001b[22m"
+    },
+    {
+      "ok": false,
+      "attempt": 3,
+      "error": "webppl failed (exit 1): \u001b[1mError: 0.00 samples/sec is below threshold.\u001b[22m"
+    },
+    {
+      "ok": false,
+      "attempt": 0,
+      "error": "webppl failed (exit 1): Error: 0.00 samples/sec is below threshold."
+    },
+    {
+      "ok": false,
+      "attempt": 1,
+      "error": "webppl failed (exit 1): Error: 0.00 samples/sec is below threshold."
+    },
+    {
+      "ok": true,
+      "attempt": 2
+    }
+  ],
+  "program": "var model = function() {\n  // BACKGROUND KNOWLEDGE\n  // In natural language, when someone says \"I did X and Y\", it typically implies X happened before Y.\n  // We model this as a deterministic relation given the statement structure.\n  \n  // Since the friend said \"I went running and rehearsed...\", we encode the temporal order as deterministic.\n  // We use a latent variable to represent whether running occurred before rehearsing.\n  // Given the linguistic convention, this is effectively certain.\n  \n  var ran_before_rehearse = true; // Deterministic inference from the statement structure\n  \n  // CONDITION\n  // They reply, \"I went running and rehearsed for my upcoming piano performance.\"\n  // This implies a temporal order: running occurred before rehearsing.\n  // Since the statement uses \"and\" in a natural language sequence, we assume the first action (running) happened before the second (rehearsing).\n  condition(ran_before_rehearse === true);\n  \n  // QUERY\n  // Query 1: Did they go running before rehearsing for the performance?\n  return {\n    query1: ran_before_rehearse\n  };\n};\n\n// Now we run the model and collect an estimate.",
+  "p_yes": 1.0,
+  "prediction": "yes",
+  "correct": true,
+  "program_repaired": true,
+  "posterior": [
+    {
+      "value": {
+        "query1": true
+      },
+      "prob": 1
+    }
+  ]
+}

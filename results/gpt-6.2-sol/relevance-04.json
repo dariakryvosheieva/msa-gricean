@@ -1,0 +1,42 @@
+{
+  "item_id": "relevance-04",
+  "maxim": "relevance",
+  "participant": 0,
+  "gold": "no",
+  "parse": "<START_LANGUAGE_TO_WEBPPL_CODE>\n// CONDITIONS\n// Liam says, \"I'm full.\"\ncondition(says({speaker: 'liam', utterance: \"I'm full.\", context: 'dinner_cake_offer'}));\n\n// QUERIES\n// Query 1: Is Liam accepting the cake?\naccepts_offer({recipient: 'liam', item: 'another slice of cake', context: 'dinner_cake_offer'})\n<END_LANGUAGE_TO_WEBPPL_CODE>",
+  "informal_scores": [
+    9.0,
+    9.0,
+    9.0,
+    9.0,
+    9.0,
+    9.0,
+    8.0,
+    8.0
+  ],
+  "informal": "<START_SCRATCHPAD>\nAt dinner, a host offers a guest another slice of cake. The offer makes the guest\u2019s next remark relevant to whether they want the extra serving. The model should distinguish the guest\u2019s actual fullness, their decision to accept or decline, and the words they use to communicate that decision.\n\nFullness is a latent state that depends on how much the guest has already eaten. An offer of \u201canother slice\u201d suggests prior servings, but does not establish exactly what the guest ate. A full guest is less likely to accept more cake, though they might still accept because they like it or intend to save it for later. As illustrative priors for an extra dessert offer, a guest might be full in 60% of cases and accept in 10% of cases when full versus 65% when not full.\n\nThe reply depends on both the guest\u2019s fullness and their decision. \u201cI\u2019m full\u201d literally reports satiety, but in response to a food offer it commonly serves as a polite refusal without an explicit \u201cno.\u201d A guest can also give that reason even if they are not especially full. For example, assign the exact reply \u201cI\u2019m full\u201d a probability of 50% for a full guest who declines, 10% for a non-full guest who declines, and 2% for an accepting guest regardless of fullness. These are illustrative probabilities per offer, not measured frequencies. The low but nonzero probability under acceptance allows for a guest who says they are full but takes the cake anyway.\n\nConditioning on Liam\u2019s reply therefore makes declining much more likely than accepting. His words are evidence of an indirect refusal, not a direct observation of what he does.\n\n<START_CONCEPT_TRACE>\n- offer_context\n  - Represents the host\u2019s dinner offer, the recipient, and the extra slice of cake.\n- fullness\n  - Depends on: offer_context.\n- accepts_offer\n  - Depends on: offer_context, fullness.\n- says\n  - Depends on: offer_context, fullness, accepts_offer.\n  - Tests whether the speaker\u2019s reply in that context is the specified utterance.\n<END_CONCEPT_TRACE>\n<END_SCRATCHPAD>",
+  "program_attempts": [
+    {
+      "ok": true,
+      "attempt": 0
+    }
+  ],
+  "program": "var model = function() {\n  // The offer of another slice suggests prior servings, but does not\n  // establish how much Liam has eaten.\n  var offer_context = {\n    id: 'dinner_cake_offer',\n    recipient: 'liam',\n    item: 'another slice of cake',\n    is_extra_serving: true\n  };\n\n  // All probabilities are illustrative, unitless probabilities per offer.\n  var fullness = mem(function(recipient_id, context_id) {\n    var is_extra_dessert_offer = recipient_id === offer_context.recipient &&\n      context_id === offer_context.id && offer_context.is_extra_serving;\n    return flip(is_extra_dessert_offer ? 0.60 : 0.40);\n  });\n\n  // Memoize the decision so the observed reply and the query refer\n  // to the same choice.\n  var acceptance_decision = mem(function(recipient_id, item_name, context_id) {\n    var matches_offer = recipient_id === offer_context.recipient &&\n      item_name === offer_context.item && context_id === offer_context.id;\n    return matches_offer &&\n      flip(fullness(recipient_id, context_id) ? 0.10 : 0.65);\n  });\n\n  var accepts_offer = function(args) {\n    return acceptance_decision(args.recipient, args.item, args.context);\n  };\n\n  var reply = mem(function(speaker_id, context_id) {\n    var is_full = fullness(speaker_id, context_id);\n    var accepts = accepts_offer({\n      recipient: speaker_id,\n      item: offer_context.item,\n      context: context_id\n    });\n    // The exact reply is usually an indirect refusal, but it can\n    // also accompany acceptance.\n    var probability_of_exact_reply = accepts ? 0.02 : (is_full ? 0.50 : 0.10);\n    return flip(probability_of_exact_reply) ? \"I'm full.\" : '<other reply>';\n  });\n\n  var says = function(args) {\n    return reply(args.speaker, args.context) === args.utterance;\n  };\n\n  // CONDITIONS\n  // Liam says, \"I'm full.\"\n  condition(says({speaker: 'liam', utterance: \"I'm full.\", context: 'dinner_cake_offer'}));\n\n  // QUERIES\n  return {\n    // Query 1: Is Liam accepting the cake?\n    query1: accepts_offer({recipient: 'liam', item: 'another slice of cake', context: 'dinner_cake_offer'})\n  };\n};\n\n\n// Under these assumptions, query1 is true with probability about 2.2%.",
+  "posterior": [
+    {
+      "value": {
+        "query1": false
+      },
+      "prob": 0.984
+    },
+    {
+      "value": {
+        "query1": true
+      },
+      "prob": 0.015999999999999997
+    }
+  ],
+  "p_yes": 0.015999999999999997,
+  "prediction": "no",
+  "correct": true
+}

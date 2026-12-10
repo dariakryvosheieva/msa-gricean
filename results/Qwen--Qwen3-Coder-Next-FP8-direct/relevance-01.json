@@ -1,0 +1,10 @@
+{
+  "item_id": "relevance-01",
+  "maxim": "relevance",
+  "question": "Is Alice allowing you to use her pen?",
+  "gold": "yes",
+  "prompt": "Read the background and what was said, then answer the question.\nAnswer from the perspective of someone who heard the remark, not as a linguist.\nReply with one word: yes or no.\n\nBackground: You're about to take an exam, but you've just realized that you forgot to bring your pen, so you ask Alice if you can borrow hers.\n\nWhat was said:\nAlice replies, \"It's right here on the desk.\"\n\nQuestion: Is Alice allowing you to use her pen?\n",
+  "raw": "Yes",
+  "prediction": "yes",
+  "correct": true
+}

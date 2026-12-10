@@ -1,0 +1,79 @@
+{
+  "item_id": "quantity-03",
+  "maxim": "quantity",
+  "participant": 0,
+  "gold": "no",
+  "parse": "<START_LANGUAGE_TO_WEBPPL_CODE>\n// CONDITIONS\n// Prof. Lee writes, \"Sam has excellent handwriting and is always very punctual.\"\ncondition(writes_in_recommendation({author: 'prof_lee', applicant: 'sam', text: 'Sam has excellent handwriting and is always very punctual.'}));\n\n// QUERIES\n// Query 1: Does Prof. Lee think Sam is a strong philosopher?\nthinks_is_strong_philosopher({evaluator: 'prof_lee', applicant: 'sam'})\n<END_LANGUAGE_TO_WEBPPL_CODE>",
+  "informal_scores": [
+    8.0,
+    8.0,
+    8.0,
+    8.0,
+    8.0,
+    8.0,
+    7.0,
+    6.0
+  ],
+  "informal": "<START_SCRATCHPAD>\nA philosophy PhD recommendation is meant to help an admissions committee assess an applicant\u2019s potential as a philosopher. Applicants vary in philosophical ability, including the quality of their arguments, philosophical writing, and independent thinking. A professor\u2019s opinion depends on the evidence they have seen, such as coursework, essays, or research. A professor who has seen little of an applicant\u2019s philosophical work may be unsure even if the applicant is strong.\n\nThe applicant\u2019s request determines who is asked to write, but agreeing to write does not necessarily mean the professor thinks highly of the applicant\u2019s philosophical ability. Professors vary in how candid they are and how willing they are to write a polite letter when they have reservations or limited evidence. A professor who thinks the applicant is strong will usually include specific praise of their philosophical work. A professor who is doubtful or unsure may instead highlight positive traits they can honestly endorse. Punctuality is relevant to reliability but is not strong evidence of philosophical ability; handwriting is even less relevant.\n\nThe observation is the recommendation text Prof. Lee writes for Sam. It praises Sam\u2019s handwriting and punctuality but contains no praise of his philosophical work. If the quoted text is the whole substantive recommendation, that omission is more informative than if the quote is just an excerpt. The model should distinguish the professor\u2019s opinion from Sam\u2019s actual ability: the wording makes a strong endorsement less likely, but it does not distinguish cleanly between reservations and lack of firsthand knowledge.\n\nFor an illustrative model, opinions can be categorical: strong, unsure, or not strong. Among professors who write a letter, the probability of including substantive philosophical praise could be 90% when the opinion is strong, 30% when unsure, and 10% when not strong. These are assumptions per letter, not measured frequencies. The specific wording can be generated separately from the choice of which traits to praise; handwriting and punctuality should be more likely to appear when the professor has actually observed those traits. The inference compares how likely the observed text is under each opinion, rather than treating the absence of philosophical praise as proof of a negative opinion.\n\n<START_CONCEPT_TRACE>\n- recommendation_purpose: evaluation for admission to a philosophy PhD program\n- applicant_philosophical_ability\n- applicant_other_traits: includes handwriting and punctuality\n- evaluator_exposure_to_applicant\n- evaluator_letter_writing_style: includes candor and willingness to write a courtesy letter\n- recommendation_request: identifies the applicant and the professor asked to write\n- philosophical_evidence_available_to_evaluator\n  - depends on: applicant_philosophical_ability, evaluator_exposure_to_applicant\n- other_traits_observed_by_evaluator\n  - depends on: applicant_other_traits, evaluator_exposure_to_applicant\n- evaluator_opinion_of_philosophical_ability\n  - depends on: philosophical_evidence_available_to_evaluator\n- thinks_is_strong_philosopher\n  - depends on: evaluator_opinion_of_philosophical_ability\n- agrees_to_write_recommendation\n  - depends on: recommendation_request, evaluator_opinion_of_philosophical_ability, evaluator_letter_writing_style\n- recommendation_content\n  - depends on: agrees_to_write_recommendation, recommendation_purpose, evaluator_opinion_of_philosophical_ability, philosophical_evidence_available_to_evaluator, other_traits_observed_by_evaluator, evaluator_letter_writing_style\n- writes_in_recommendation\n  - depends on: recommendation_content, evaluator_letter_writing_style\n<END_CONCEPT_TRACE>\n<END_SCRATCHPAD>",
+  "program_attempts": [
+    {
+      "ok": false,
+      "attempt": 0,
+      "error": "webppl failed (exit 1): ReferenceError: posterior is not defined"
+    },
+    {
+      "ok": false,
+      "attempt": 1,
+      "error": "webppl failed (exit 1): ReferenceError: posterior is not defined"
+    },
+    {
+      "ok": false,
+      "attempt": 2,
+      "error": "webppl failed (exit 1): ReferenceError: posterior is not defined"
+    },
+    {
+      "ok": false,
+      "attempt": 3,
+      "error": "webppl failed (exit 1): ReferenceError: posterior is not defined"
+    },
+    {
+      "ok": false,
+      "attempt": 0,
+      "error": "webppl failed (exit 1): ReferenceError: posterior is not defined"
+    },
+    {
+      "ok": false,
+      "attempt": 1,
+      "error": "webppl failed (exit 1): ReferenceError: posterior is not defined"
+    },
+    {
+      "ok": false,
+      "attempt": 2,
+      "error": "webppl failed (exit 1): ReferenceError: posterior is not defined"
+    },
+    {
+      "ok": false,
+      "attempt": 3,
+      "error": "webppl failed (exit 1): ReferenceError: posterior is not defined"
+    }
+  ],
+  "program": "var model = function() {\n  // All probabilities are illustrative assumptions on a 0\u20131 scale.\n  var recommendation_purpose = 'philosophy PhD admission';\n  var recommendation_request = {author: 'prof_lee', applicant: 'sam'};\n  var trait_sentence = 'Sam has excellent handwriting and is always very punctual.';\n\n  var applicant_philosophical_ability = mem(function(applicant) {\n    return flip(0.60);\n  });\n\n  // Handwriting and punctuality are independent of philosophical ability.\n  var applicant_other_traits = mem(function(applicant) {\n    return {handwriting: flip(0.35), punctuality: flip(0.65)};\n  });\n\n  var evaluator_exposure_to_applicant = mem(function(evaluator, applicant) {\n    return flip(0.75) ? 'substantial' : 'limited';\n  });\n\n  var evaluator_letter_writing_style = mem(function(evaluator) {\n    return flip(0.60) ? 'candid' : 'courtesy-oriented';\n  });\n\n  var philosophical_evidence_available_to_evaluator = mem(function(evaluator, applicant) {\n    var substantial = evaluator_exposure_to_applicant(evaluator, applicant) === 'substantial';\n    var strong_ability = applicant_philosophical_ability(applicant);\n    return flip(substantial ? 0.90 : 0.20)\n      ? (flip(strong_ability ? 0.90 : 0.15) ? 'favorable' : 'unfavorable')\n      : 'insufficient';\n  });\n\n  var other_traits_observed_by_evaluator = mem(function(evaluator, applicant) {\n    var traits = applicant_other_traits(applicant);\n    var substantial = evaluator_exposure_to_applicant(evaluator, applicant) === 'substantial';\n    return {\n      handwriting: traits.handwriting && flip(substantial ? 0.80 : 0.45),\n      punctuality: traits.punctuality && flip(substantial ? 0.90 : 0.55)\n    };\n  });\n\n  var evaluator_opinion_of_philosophical_ability = function(evaluator, applicant) {\n    var evidence = philosophical_evidence_available_to_evaluator(evaluator, applicant);\n    return evidence === 'favorable' ? 'strong'\n      : (evidence === 'unfavorable' ? 'not strong' : 'unsure');\n  };\n\n  var thinks_is_strong_philosopher = function(args) {\n    return evaluator_opinion_of_philosophical_ability(args.evaluator, args.applicant) === 'strong';\n  };\n\n  var agrees_to_write_recommendation = mem(function(author, applicant) {\n    var requested = author === recommendation_request.author &&\n      applicant === recommendation_request.applicant;\n    var opinion = evaluator_opinion_of_philosophical_ability(author, applicant);\n    var candid = evaluator_letter_writing_style(author) === 'candid';\n    return requested && flip(opinion === 'strong' ? 0.98\n      : (opinion === 'unsure' ? (candid ? 0.65 : 0.90)\n        : (candid ? 0.40 : 0.80)));\n  });\n\n  var recommendation_content = mem(function(author, applicant) {\n    var written = agrees_to_write_recommendation(author, applicant);\n    var opinion = evaluator_opinion_of_philosophical_ability(author, applicant);\n    var observed_traits = other_traits_observed_by_evaluator(author, applicant);\n    var candid = evaluator_letter_writing_style(author) === 'candid';\n\n    // Probability of substantive philosophical praise per written letter.\n    var praise_probability = recommendation_purpose === 'philosophy PhD admission'\n      ? (opinion === 'strong' ? 0.90 : (opinion === 'unsure' ? 0.30 : 0.10))\n      : 0.05;\n    var philosophy_praise = written && flip(praise_probability);\n    var both_other_traits = written && observed_traits.handwriting &&\n      observed_traits.punctuality &&\n      flip(philosophy_praise ? 0.10 : (candid ? 0.55 : 0.80));\n    return {\n      philosophy_praise: philosophy_praise,\n      both_other_traits: both_other_traits\n    };\n  });\n\n  var writes_in_recommendation = function(args) {\n    var content = recommendation_content(args.author, args.applicant);\n    var candid = evaluator_letter_writing_style(args.author) === 'candid';\n\n    // An excerpt can leave out philosophical praise that appears elsewhere.\n    var quote_is_excerpt = flip(0.20);\n    var quoted_text = (content.both_other_traits &&\n      (!content.philosophy_praise || quote_is_excerpt) &&\n      flip(candid ? 0.35 : 0.50)) ? trait_sentence : '';\n    return quoted_text === args.text;\n  };\n\n  // CONDITIONS\n  // Prof. Lee writes, \"Sam has excellent handwriting and is always very punctual.\"\n  condition(writes_in_recommendation({author: 'prof_lee', applicant: 'sam', text: 'Sam has excellent handwriting and is always very punctual.'}));\n\n  // QUERIES\n  // Query 1: Does Prof. Lee think Sam is a strong philosopher?\n  return {\n    query1: thinks_is_strong_philosopher({evaluator: 'prof_lee', applicant: 'sam'})\n  };\n};\n\n// Enumerate the discrete outcomes and report P(query1 = true) on a 0\u20131 scale.\n\ndisplay(Math.exp(posterior.score({query1: true})));",
+  "p_yes": 0.182,
+  "prediction": "no",
+  "correct": true,
+  "program_repaired": true,
+  "posterior": [
+    {
+      "value": {
+        "query1": false
+      },
+      "prob": 0.818
+    },
+    {
+      "value": {
+        "query1": true
+      },
+      "prob": 0.182
+    }
+  ]
+}

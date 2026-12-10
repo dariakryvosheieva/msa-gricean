@@ -1,0 +1,47 @@
+{
+  "item_id": "clarity-01",
+  "maxim": "clarity",
+  "participant": 0,
+  "gold": "no",
+  "parse": "<START_LANGUAGE_TO_WEBPPL_CODE>\n// CONDITIONS\nShe recounts, \"The lead singer emitted a series of sounds that loosely corresponded to the melody.\"\n    condition(lead_singer_emitted_sounds_loosely_corresponding_to_melody({singer: 'lead_singer'}))\n\n// QUERIES\nQuery 1: Did the lead singer sing well?\n    lead_singer_sang_well({singer: 'lead_singer'})\n<END_LANGUAGE_TO_WEBPPL_CODE>",
+  "informal_scores": [
+    7.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    3.0,
+    3.0,
+    3.0
+  ],
+  "informal": "<START_SCRATCHPAD>\nLet\u2019s analyze the scenario carefully.\n\nCathy just came back from an opera show. She says: *\"The lead singer emitted a series of sounds that loosely corresponded to the melody.\"*\n\nWe are asked: **Did the lead singer sing well?**\n\nWe need to model the causal structure connecting observable statements (like what the singer emitted) to the latent quality of performance \u2014 in particular, whether they *sang well*.\n\nKey considerations:\n\n- In opera, singing well involves multiple factors: pitch accuracy, rhythm, tone quality, emotional expression, breath control, and adherence to the melody.  \n- The phrase *\"emitted a series of sounds that loosely corresponded to the melody\"* suggests that the singer attempted to follow the melody but not precisely \u2014 \"loosely\" implies deviation, imprecision, or approximate alignment.  \n- Singing well typically requires *faithful* adherence to the melody (along with other qualities). Loosely corresponding to the melody is generally *inconsistent* with singing well \u2014 unless other compensating factors (e.g., extreme expressivity, stylistic interpretation, improvisation) are present. But the statement gives no such context, so we assume standard expectations for opera performance.\n\nThus, the statement about the sounds being *loosely* melodic provides *negative evidence* about singing well.\n\nWe need to model:\n\n- **lead_singer_emitted_sounds_loosely_corresponding_to_melody**: a latent or observable event \u2014 but here it's reported, so it's given as evidence.\n- **lead_singer_sang_well**: a latent variable we want to infer.\n\nWhat could cause a singer to emit sounds that loosely correspond to the melody?\n\n- Low singing skill (e.g., poor pitch accuracy, memory issues, vocal control).\n- Intentional stylistic liberties (but again, no evidence of this).\n- External factors (e.g., hearing impairment, poor acoustics) \u2014 but again, not mentioned.\n\nSince the scenario gives only the reported statement, and no mitigating context, the most direct causal link is:\n\n> **Singing well** \u2192 **Accurate melodic realization**  \n> So, if melodic realization is *loose*, that *reduces* the probability of singing well.\n\nWe can model **singing well** as a latent binary variable (or continuous), and the melodic correspondence as probabilistically dependent on it.\n\nFor simplicity, assume:\n- If a singer sings well, the sounds they emit *strongly correspond* to the melody (e.g., 90% chance of strong correspondence).\n- If a singer does *not* sing well, there\u2019s a higher chance of loose or incorrect correspondence (e.g., 70% chance of loose correspondence).\n\nBut since the query is binary (\"Did the lead singer sing well?\"), we can treat it as a Bernoulli variable.\n\nWe must also consider background knowledge: singers at opera shows are generally trained professionals \u2014 so *a priori*, they are likely to sing well. But the evidence (loose melody) pulls that probability down.\n\nSo the model should include:\n\n- **prior_singing_well**: base rate of singing well in professional opera singers (e.g., high, say 85%).\n- **melodic_correspondence_quality**: depends on singing well \u2014 higher probability of strong correspondence if singing well.\n- **lead_singer_emitted_sounds_loosely_corresponding_to_melody** is observed \u2192 used to condition the posterior on **singing well**.\n\nThus, the causal chain is:\n\n**lead_singer_sang_well** \u2192 **melodic_correspondence_quality** \u2192 **lead_singer_emitted_sounds_loosely_corresponding_to_melody**\n\nNote: We can model melodic correspondence as a latent variable with three levels: *strong*, *loose*, *incorrect*. But since the observed evidence is *loose*, we can directly condition on that.\n\nWe need to define:\n\n- `lead_singer_sang_well`: binary (true/false)\n- `melodic_correspondence_quality`: categorical (strong, loose, incorrect)\n- `lead_singer_emitted_sounds_loosely_corresponding_to_melody`: deterministic or probabilistic function of melodic correspondence quality.\n\nBut for simplicity and modularity, we can define:\n\n- `lead_singer_sang_well ~ Bernoulli(p)`\n- `melodic_correspondence_quality ~ Categorical(dist depending on sang_well)`\n- `condition(melodic_correspondence_quality == 'loose')`\n- Query: `lead_singer_sang_well`\n\nAlternatively, define `lead_singer_emitted_sounds_loosely_corresponding_to_melody` directly as a function of `sang_well`, with appropriate likelihoods.\n\nLet\u2019s go with the simpler:\n\n- `lead_singer_sang_well ~ Bernoulli(0.85)` \u2014 professional opera singers usually sing well.\n- `emit_loose_melody(sang_well)`:\n   - If sang_well = true: P(emit loose) = 0.1 (rare slip, mishearing, artistic liberty)\n   - If sang_well = false: P(emit loose) = 0.6 (more likely due to lack of skill)\n\nThen condition on `emit_loose_melody == true`, and infer `sang_well`.\n\nThis suffices for the query.\n\n<START_CONCEPT_TRACE>\n- lead_singer_sang_well\n  - prior: Bernoulli(0.85)\n- emit_sounds_loosely_corresponding_to_melody\n  - depends on: lead_singer_sang_well\n  - P(emit loose | sang_well = true) = 0.1\n  - P(emit loose | sang_well = false) = 0.6\n- lead_singer_emitted_sounds_loosely_corresponding_to_melody\n  - equivalent to emit_sounds_loosely_corresponding_to_melody\n  - observed in condition\n<END_CONCEPT_TRACE>\n</START_SCRATCHPAD>\n<END_SCRATCHPAD>",
+  "program_attempts": [
+    {
+      "ok": false,
+      "attempt": 0,
+      "error": "webppl failed (exit 1): Error: Line 81: Unexpected token <"
+    },
+    {
+      "ok": true,
+      "attempt": 1
+    }
+  ],
+  "program": "var model = function() {\n    // BACKGROUND KNOWLEDGE\n    // In professional opera performances, singers are generally highly trained, so most sing well.\n    // We model the prior probability that the lead singer sang well as 85%.\n    var lead_singer_sang_well = flip(0.85);\n    \n    // The quality of melodic correspondence depends on whether the singer sang well.\n    // If the singer sang well, it's unlikely (10%) they would emit sounds that loosely correspond to the melody.\n    // If the singer did not sing well, it's more likely (60%) they would emit loosely corresponding sounds.\n    var emit_sounds_loosely_corresponding_to_melody = function(sang_well) {\n      return flip(sang_well ? 0.1 : 0.6);\n    };\n    \n    // Define the observed event as a deterministic function for clarity\n    var lead_singer_emitted_sounds_loosely_corresponding_to_melody = function(singer) {\n      return emit_sounds_loosely_corresponding_to_melody(lead_singer_sang_well);\n    };\n    \n    // CONDITIONS\n    // She recounts, \"The lead singer emitted a series of sounds that loosely corresponded to the melody.\"\n    condition(lead_singer_emitted_sounds_loosely_corresponding_to_melody('lead_singer') === true);\n    \n    // QUERIES\n    // Query 1: Did the lead singer sing well?\n    return {\n        query1: lead_singer_sang_well\n    };\n};\n// Now we run the model and collect an estimate.",
+  "posterior": [
+    {
+      "value": {
+        "query1": true
+      },
+      "prob": 0.512
+    },
+    {
+      "value": {
+        "query1": false
+      },
+      "prob": 0.488
+    }
+  ],
+  "p_yes": 0.512,
+  "prediction": "yes",
+  "correct": false
+}

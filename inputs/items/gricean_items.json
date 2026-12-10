@@ -1,0 +1,162 @@
+[
+  {
+    "id": "quantity-01",
+    "n": 1,
+    "maxim": "quantity",
+    "gold": "no",
+    "background": "You ask a friend about an exam they had yesterday.",
+    "observations": ["Your friend says, \"Some problems were easy.\""],
+    "question": "Was every problem easy?",
+    "rationale": "Scalar implicature. Under Quantity, \"some\" implicates \"not all.\""
+  },
+  {
+    "id": "quantity-02",
+    "n": 2,
+    "maxim": "quantity",
+    "gold": "yes",
+    "background": "Bob applied for a summer internship. An email from the company arrives.",
+    "observations": ["The subject line is \"Application Update.\""],
+    "question": "Is this email a rejection?",
+    "rationale": "The proposal's example. A happier subject line was available (\"Offer\", \"Interview Invite\"), so \"Application Update\" implicates bad news. Softer than the scalar cases, because the subject could also be a request for more materials."
+  },
+  {
+    "id": "quantity-03",
+    "n": 3,
+    "maxim": "quantity",
+    "gold": "no",
+    "background": "Sam is applying for a PhD program in philosophy. He asked Prof. Lee for a recommendation letter.",
+    "observations": ["Prof. Lee writes, \"Sam has excellent handwriting and is always very punctual.\""],
+    "question": "Does Prof. Lee think Sam is a strong philosopher?",
+    "rationale": "Grice's letter-of-recommendation case. Quantity: the professor picked a weaker comment when a stronger one was called for, implicating that the stronger claim is false."
+  },
+  {
+    "id": "quantity-04",
+    "n": 4,
+    "maxim": "quantity",
+    "gold": "no",
+    "background": "An election is taking place, and you are listening to live news coverage.",
+    "observations": ["A forecaster says, \"There's a nonzero chance Party X wins.\""],
+    "question": "Are they sure Party X will win?",
+    "rationale": "On the certainty scale, \"a nonzero chance\" is far weaker than \"certain,\" so Quantity implicates that the forecaster is not sure."
+  },
+  {
+    "id": "quality-01",
+    "n": 5,
+    "maxim": "quality",
+    "gold": "no",
+    "background": "You and a friend are standing outside in a heavy rainstorm, both soaked through.",
+    "observations": ["Your friend says, \"Lovely weather we're having.\""],
+    "question": "Does your friend honestly think the weather is lovely?",
+    "rationale": "Irony. The remark is obviously false, so Quality is flouted and the opposite is implicated."
+  },
+  {
+    "id": "quality-02",
+    "n": 6,
+    "maxim": "quality",
+    "gold": "yes",
+    "background": "In a court hearing, a lawyer asks the defendant, \"Have you ever had an account in a Swiss bank?\"",
+    "observations": ["The defendant answers, \"My company had an account there for about six months.\""],
+    "question": "Assuming the defendant is being cooperative, can we conclude that they never had a personal account in a Swiss bank?",
+    "rationale": "Don't assert what you believe is false. Asked about their own account, the defendant offers only the company's, implicating that the personal claim is false."
+  },
+  {
+    "id": "quality-03",
+    "n": 7,
+    "maxim": "quality",
+    "gold": "yes",
+    "background": "A journalist is interviewing an executive about an ongoing outage, \"Have you established the root cause yet, and can we expect service restored by tomorrow?\"",
+    "observations": ["The executive answers, \"The root cause was a bug in our request processing pipeline.\""],
+    "question": "Is the executive unsure how long it will take to restore service?",
+    "rationale": "Don't assert what you lack adequate evidence for. The executive answers the cause and withholds the forecast, implicating they don't know when service returns. (Alternatively, they might know it will be late and be dodging.)"
+  },
+  {
+    "id": "quality-04",
+    "n": 8,
+    "maxim": "quality",
+    "gold": "no",
+    "background": "You and your friend Alex spent the afternoon baking a cake. It comes out of the oven completely collapsed.",
+    "observations": ["Alex says, \"Well, that was a triumph.\""],
+    "question": "Does Alex really mean the cake was a success?",
+    "rationale": "Sarcasm. The literal claim is false in plain view, so it implicates failure."
+  },
+  {
+    "id": "relevance-01",
+    "n": 9,
+    "maxim": "relevance",
+    "gold": "yes",
+    "background": "You're about to take an exam, but you've just realized that you forgot to bring your pen, so you ask Alice if you can borrow hers.",
+    "observations": ["Alice replies, \"It's right here on the desk.\""],
+    "question": "Is Alice allowing you to use her pen?",
+    "rationale": "The proposal's example. Mentioning where the pen is would be irrelevant unless Alice is letting you take it."
+  },
+  {
+    "id": "relevance-02",
+    "n": 10,
+    "maxim": "relevance",
+    "gold": "yes",
+    "background": "A group of people are sitting at a table, but there is one free chair.",
+    "observations": ["Someone approaches and points at the chair asking, \"Is anyone sitting here?\""],
+    "question": "Do they want to take the chair?",
+    "rationale": "Asking whether the empty chair is free, while standing over it, is a way of asking to sit down."
+  },
+  {
+    "id": "relevance-03",
+    "n": 11,
+    "maxim": "relevance",
+    "gold": "yes",
+    "background": "You observe that a steak has disappeared from the table, and ask your sister if she knows why.",
+    "observations": ["She says, \"The dog is looking very happy.\""],
+    "question": "Did the dog eat the steak?",
+    "rationale": "The dog's mood answers the question of the missing steak only if the dog ate it."
+  },
+  {
+    "id": "relevance-04",
+    "n": 12,
+    "maxim": "relevance",
+    "gold": "no",
+    "background": "At dinner, a host offers Liam another slice of cake.",
+    "observations": ["Liam says, \"I'm full.\""],
+    "question": "Is Liam accepting the cake?",
+    "rationale": "Reporting fullness is a way of turning down the offer."
+  },
+  {
+    "id": "clarity-01",
+    "n": 13,
+    "maxim": "clarity",
+    "gold": "no",
+    "background": "Cathy just came back from an opera show.",
+    "observations": ["She recounts, \"The lead singer emitted a series of sounds that loosely corresponded to the melody.\""],
+    "question": "Did the lead singer sing well?",
+    "rationale": "Grice's Manner example. The long-winded description, instead of \"she sang it,\" implicates that the singing was bad."
+  },
+  {
+    "id": "clarity-02",
+    "n": 14,
+    "maxim": "clarity",
+    "gold": "yes",
+    "background": "You ask your friend what they did yesterday.",
+    "observations": ["They reply, \"I went running and rehearsed for my upcoming piano performance.\""],
+    "question": "Did they go running before rehearsing for the performance?",
+    "rationale": "Be orderly. The order of mention implicates temporal order."
+  },
+  {
+    "id": "clarity-03",
+    "n": 15,
+    "maxim": "clarity",
+    "gold": "no",
+    "background": "A book critic is reviewing a new novel.",
+    "observations": ["They write, \"The novel is not uninteresting.\""],
+    "question": "Is the critic giving an enthusiastic endorsement?",
+    "rationale": "If the critic really meant the novel was interesting, they would have said so in the clearest posible way. Roundabout wording implicates that the plain statement (\"The novel is interesting\") is not what they meant."
+  },
+  {
+    "id": "clarity-04",
+    "n": 16,
+    "maxim": "clarity",
+    "gold": "no",
+    "background": "You ask whether the apartment door locks by itself when you pull it shut.",
+    "observations": ["The landlord says, \"You will need to apply pressure to the door until the latch fully engages.\""],
+    "question": "Does the door lock easily on its own?",
+    "rationale": "Be brief. If the door locked easily, a brief answer would suffice. The elaborate instruction implicates that it does not."
+  }
+]

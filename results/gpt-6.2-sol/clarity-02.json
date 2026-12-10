@@ -1,0 +1,42 @@
+{
+  "item_id": "clarity-02",
+  "maxim": "clarity",
+  "participant": 0,
+  "gold": "yes",
+  "parse": "<START_LANGUAGE_TO_WEBPPL_CODE>\n// CONDITIONS\n// They reply, \"I went running and rehearsed for my upcoming piano performance.\"\ncondition(reported_activities({person: 'friend', day: 'yesterday', mentioned_in_order: ['running', 'rehearsing_for_upcoming_piano_performance']}));\n\n// QUERIES\n// Query 1: Did they go running before rehearsing for the performance?\nactivity_occurred_before({person: 'friend', day: 'yesterday', activity: 'running', other_activity: 'rehearsing_for_upcoming_piano_performance'})\n<END_LANGUAGE_TO_WEBPPL_CODE>",
+  "informal_scores": [
+    8.0,
+    8.0,
+    8.0,
+    7.0,
+    7.0,
+    7.0,
+    7.0,
+    6.0
+  ],
+  "informal": "<START_SCRATCHPAD>\nThe friend was asked what they did yesterday, not what they did first. Model yesterday as a day on which the friend may go running, rehearse for an upcoming piano performance, do both, or do neither. Having a performance coming up makes rehearsal more likely. If both activities happen, the friend\u2019s schedule and habits determine their order. Without information about those habits or any appointments, use a neutral prior: either activity is equally likely to start first. Represent start times in minutes since midnight, treating a tie as negligible.\n\nThe friend\u2019s reply is a selective account of the day, not a complete itinerary. Assume they truthfully report the activities they mention, so the reply establishes that both running and rehearsal happened yesterday. Their mention order is evidence about the actual order, but it is not decisive. People often list past activities chronologically, but they can also list them by what comes to mind first. The word \u201cand,\u201d unlike \u201cthen,\u201d does not explicitly specify which happened first.\n\nFor example, conditional on mentioning both activities, the friend might list them chronologically 60% of the time and choose either order with equal probability the remaining 40% of the time. These illustrative assumptions make a running-first report 80% likely if running actually came first and 20% likely if rehearsal came first. With equal prior odds, the observed reply then gives an 80% probability that running came first. That estimate reflects the assumed reporting tendency, not a certainty conveyed by the sentence.\n\n<START_CONCEPT_TRACE>\n- upcoming_piano_performance\n- daily_schedule_and_habits\n- activities_that_occurred\n  - depends on: upcoming_piano_performance, daily_schedule_and_habits\n- activity_start_times\n  - depends on: activities_that_occurred, daily_schedule_and_habits\n- activity_occurred_before\n  - depends on: activities_that_occurred, activity_start_times\n- question_context\n- activities_selected_for_report\n  - depends on: question_context, activities_that_occurred\n- report_ordering_strategy\n  - depends on: question_context\n- reported_activities\n  - depends on: activities_selected_for_report, report_ordering_strategy, activity_occurred_before\n<END_CONCEPT_TRACE>\n<END_SCRATCHPAD>",
+  "program_attempts": [
+    {
+      "ok": true,
+      "attempt": 0
+    }
+  ],
+  "program": "var model = function() {\n  var running = 'running';\n  var rehearsal = 'rehearsing_for_upcoming_piano_performance';\n  var activities = [running, rehearsal];\n\n  // The scenario establishes that a piano performance is coming up.\n  var upcoming_piano_performance = function(person, day) {\n    return true;\n  };\n\n  // With no information about habits or appointments, either activity\n  // is equally likely to have the earlier slot.\n  var daily_schedule_and_habits = mem(function(person, day) {\n    return {\n      has_free_time: flip(0.75),\n      running_gets_earlier_slot: flip(0.5)\n    };\n  });\n\n  var activities_that_occurred = mem(function(person, day) {\n    var schedule = daily_schedule_and_habits(person, day);\n    var ran = flip(schedule.has_free_time ? 0.65 : 0.25);\n    var rehearsed = flip(upcoming_piano_performance(person, day)\n      ? (schedule.has_free_time ? 0.85 : 0.55)\n      : (schedule.has_free_time ? 0.40 : 0.15));\n    return filter(function(a) {\n      return a === running ? ran : rehearsed;\n    }, activities);\n  });\n\n  var activity_happened = function(person, day, activity) {\n    return any(function(a) { return a === activity; },\n               activities_that_occurred(person, day));\n  };\n\n  var activity_start_times = mem(function(person, day) {\n    var schedule = daily_schedule_and_habits(person, day);\n    // Start times in minutes since midnight. The windows do not overlap.\n    var early = uniform(420, 720);\n    var late = uniform(780, 1260);\n    return {\n      running: activity_happened(person, day, running)\n        ? (schedule.running_gets_earlier_slot ? early : late) : null,\n      rehearsing_for_upcoming_piano_performance:\n        activity_happened(person, day, rehearsal)\n        ? (schedule.running_gets_earlier_slot ? late : early) : null\n    };\n  });\n\n  var activity_occurred_before = function(args) {\n    var starts = activity_start_times(args.person, args.day);\n    return activity_happened(args.person, args.day, args.activity) &&\n           activity_happened(args.person, args.day, args.other_activity) &&\n           starts[args.activity] < starts[args.other_activity];\n  };\n\n  var question_context = function(person, day) {\n    return 'what_did_you_do';\n  };\n\n  // A truthful but selective reply: each activity that happened can be\n  // omitted. Selection does not favor either chronological order.\n  var activities_selected_for_report = mem(function(person, day) {\n    var mention_probability =\n      question_context(person, day) === 'what_did_you_do' ? 0.85 : 1;\n    return filter(function(a) {\n      return flip(mention_probability);\n    }, activities_that_occurred(person, day));\n  });\n\n  var report_ordering_strategy = mem(function(person, day) {\n    return flip(question_context(person, day) === 'what_did_you_do' ? 0.60 : 1)\n      ? 'chronological' : 'either_order';\n  });\n\n  var reported_activities = function(args) {\n    var selected = activities_selected_for_report(args.person, args.day);\n    var chronological =\n      report_ordering_strategy(args.person, args.day) === 'chronological';\n    var keep_order = selected.length < 2 ? true :\n      (chronological ? activity_occurred_before({\n        person: args.person, day: args.day,\n        activity: selected[0], other_activity: selected[1]\n      }) : flip(0.5));\n    var ordered = keep_order ? selected : [selected[1], selected[0]];\n    return ordered.length === args.mentioned_in_order.length &&\n      all(function(i) {\n        return ordered[i] === args.mentioned_in_order[i];\n      }, mapN(function(j) { return j; }, ordered.length));\n  };\n\n  // CONDITIONS\n  // They reply, \"I went running and rehearsed for my upcoming piano performance.\"\n  condition(reported_activities({person: 'friend', day: 'yesterday', mentioned_in_order: ['running', 'rehearsing_for_upcoming_piano_performance']}));\n\n  // QUERIES\n  // Query 1: Did they go running before rehearsing for the performance?\n  return {\n    query1: activity_occurred_before({person: 'friend', day: 'yesterday', activity: 'running', other_activity: 'rehearsing_for_upcoming_piano_performance'})\n  };\n};\n\n// The model implies P(query1 = true | reply) = 0.80.\n// The reply favors running first, but \u201cand\u201d does not settle the order.",
+  "posterior": [
+    {
+      "value": {
+        "query1": true
+      },
+      "prob": 0.798
+    },
+    {
+      "value": {
+        "query1": false
+      },
+      "prob": 0.202
+    }
+  ],
+  "p_yes": 0.798,
+  "prediction": "yes",
+  "correct": true
+}

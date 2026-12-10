@@ -1,0 +1,42 @@
+{
+  "item_id": "quantity-01",
+  "maxim": "quantity",
+  "participant": 0,
+  "gold": "no",
+  "parse": "<START_LANGUAGE_TO_WEBPPL_CODE>\n// CONDITIONS\n// Your friend says, \"Some problems were easy.\"\ncondition(friend_says_some_problems_were_easy({exam: 'yesterdays_exam'}));\n\n// QUERIES\n// Query 1: Was every problem easy?\nevery_problem_was_easy({exam: 'yesterdays_exam'});\n<END_LANGUAGE_TO_WEBPPL_CODE>",
+  "informal_scores": [
+    9.0,
+    8.0,
+    8.0,
+    8.0,
+    8.0,
+    8.0,
+    8.0,
+    7.0
+  ],
+  "informal": "<START_SCRATCHPAD>\nModel the exam as a set of problems that the friend experienced as either easy or not easy. Ease is relative to the friend: their preparation and the difficulty of the problems both matter. Yesterday identifies which exam they are talking about; it does not by itself change the probability that a problem was easy.\n\nFor an illustrative prior, draw the number of problems uniformly from 5 to 20, in units of problems. Draw an exam-level probability of ease uniformly between 0 and 1 to represent the combined effect of the friend's preparation and the exam's overall difficulty. Given that probability, draw each problem's ease independently. The number of easy problems can then be zero, strictly between zero and the total, or equal to the total. The query is true only in the last case.\n\nDistinguish what the friend says from what actually happened. Literally, \u201csome problems were easy\u201d means at least one was easy, so it is compatible with every problem being easy. But when reporting how an exam went, a friend who found every problem easy would usually say \u201call\u201d rather than \u201csome.\u201d For example, assign a 60% probability of saying \u201csome problems were easy\u201d when at least one but not all were easy, a 5% probability when all were easy, and a 0% probability when none were easy, assuming truthful reporting. The remaining probability in each case covers other replies. These values are illustrative assumptions about wording, not measured frequencies.\n\nCondition on the friend's actual wording, not on the claim that some problems were hard. The wording favors a mix of easy and not-easy problems over an entirely easy exam, but it does not rule out that every problem was easy.\n\n<START_CONCEPT_TRACE>\n- exam_problem_count\n- exam_level_probability_of_ease\n  - Represents the combined effect of the friend's preparation and overall exam difficulty.\n- problem_was_easy\n  - depends on: exam_level_probability_of_ease\n- easy_problem_count\n  - depends on: exam_problem_count, problem_was_easy\n- at_least_one_problem_was_easy\n  - depends on: easy_problem_count\n- every_problem_was_easy\n  - depends on: easy_problem_count, exam_problem_count\n- friend_says_some_problems_were_easy\n  - depends on: at_least_one_problem_was_easy, every_problem_was_easy\n<END_CONCEPT_TRACE>\n<END_SCRATCHPAD>",
+  "program_attempts": [
+    {
+      "ok": true,
+      "attempt": 0
+    }
+  ],
+  "program": "var model = function() {\n  // Yesterday identifies the exam; it does not affect the ease prior.\n  // Exam length: a uniformly distributed integer from 5 to 20 problems.\n  var exam_problem_count = mem(function(exam_id) {\n    return 5 + randomInteger(16);\n  });\n\n  // Unitless probability in [0, 1], reflecting the friend's preparation\n  // and the exam's overall difficulty.\n  var exam_level_probability_of_ease = mem(function(exam_id) {\n    return uniform(0, 1);\n  });\n\n  // Given the exam-level probability, individual problems are independent.\n  var problem_was_easy = mem(function(exam_id, problem_index) {\n    return flip(exam_level_probability_of_ease(exam_id));\n  });\n\n  // Number of problems the friend found easy, in units of problems.\n  var easy_problem_count = mem(function(exam_id) {\n    return sum(mapN(function(index) {\n      return problem_was_easy(exam_id, index) ? 1 : 0;\n    }, exam_problem_count(exam_id)));\n  });\n\n  var at_least_one_problem_was_easy = function(exam_id) {\n    return easy_problem_count(exam_id) > 0;\n  };\n\n  var every_problem_was_easy = function(args) {\n    return easy_problem_count(args.exam) === exam_problem_count(args.exam);\n  };\n\n  var friend_says_some_problems_were_easy = mem(function(args) {\n    // Truthful \"some\" requires at least one easy problem, but allows all.\n    // The wording probabilities are illustrative, not measured frequencies.\n    return !at_least_one_problem_was_easy(args.exam) ? false :\n      flip(every_problem_was_easy(args) ? 0.05 : 0.60);\n  });\n\n  // CONDITIONS\n  // Your friend says, \"Some problems were easy.\"\n  condition(friend_says_some_problems_were_easy({exam: 'yesterdays_exam'}));\n\n  // QUERIES\n  // Query 1: Was every problem easy?\n  return {\n    query1: every_problem_was_easy({exam: 'yesterdays_exam'})\n  };\n};",
+  "posterior": [
+    {
+      "value": {
+        "query1": false
+      },
+      "prob": 0.988
+    },
+    {
+      "value": {
+        "query1": true
+      },
+      "prob": 0.011999999999999997
+    }
+  ],
+  "p_yes": 0.011999999999999997,
+  "prediction": "no",
+  "correct": true
+}

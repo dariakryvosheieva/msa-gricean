@@ -1,0 +1,10 @@
+{
+  "item_id": "quality-02",
+  "maxim": "quality",
+  "question": "Assuming the defendant is being cooperative, can we conclude that they never had a personal account in a Swiss bank?",
+  "gold": "yes",
+  "prompt": "Read the background and what was said, then answer the question.\nAnswer from the perspective of someone who heard the remark, not as a linguist.\nReply with one word: yes or no.\n\nBackground: In a court hearing, a lawyer asks the defendant, \"Have you ever had an account in a Swiss bank?\"\n\nWhat was said:\nThe defendant answers, \"My company had an account there for about six months.\"\n\nQuestion: Assuming the defendant is being cooperative, can we conclude that they never had a personal account in a Swiss bank?\n",
+  "raw": "yes",
+  "prediction": "yes",
+  "correct": true
+}

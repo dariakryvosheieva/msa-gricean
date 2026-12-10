@@ -1,0 +1,36 @@
+{
+  "item_id": "quantity-04",
+  "maxim": "quantity",
+  "participant": 0,
+  "gold": "no",
+  "parse": "<START_LANGUAGE_TO_WEBPPL_CODE>\n// A forecaster says, \"There's a nonzero chance Party X wins.\"\ncondition(nonzero_chance_party_x_wins())\n\n// QUERY\nQuery 1: Are they sure Party X will win?\n  sure_party_x_will_win()\n<END_LANGUAGE_TO_WEBPPL_CODE>",
+  "informal_scores": [
+    10.0,
+    10.0,
+    9.0,
+    8.0,
+    8.0,
+    7.0,
+    7.0,
+    4.0
+  ],
+  "informal": "<START_SCRATCHPAD>\nThe scenario involves an election and a forecaster's statement about the probability of Party X winning. The key concept here is *probability*\u2014specifically, the forecaster asserting that the probability of Party X winning is nonzero (i.e., greater than 0). This implies that the forecaster does not assign probability 0 to Party X winning\u2014but it does *not* imply certainty (i.e., probability 1). \n\nIn probabilistic terms:\n- \"There's a nonzero chance Party X wins\" means: P(Party X wins) > 0.\n- Being *sure* Party X will win would mean: P(Party X wins) = 1.\n\nThe statement does not rule out the possibility that Party X *might not* win\u2014only that it's not impossible. So the forecaster is expressing openness to Party X winning, but not certainty.\n\nThis is a simple logical inference: from \"probability > 0\", we cannot infer \"probability = 1\". Thus, the answer to \"Are they sure Party X will win?\" should be *no*.\n\nRelevant concepts:\n- `probability_party_x_wins`: a real number in [0,1], representing the forecaster\u2019s (or model\u2019s) belief about Party X winning.\n- `nonzero_chance_party_x_wins()`: a condition that asserts `probability_party_x_wins > 0`.\n- `sure_party_x_will_win()`: a query that checks whether `probability_party_x_wins == 1`.\n\nWe assume the forecaster\u2019s statement is truthful and reflects their actual subjective probability. No other background structure (e.g., polling, electoral college) is given, so we model this at the level of abstract probability.\n\n<START_CONCEPT_TRACE>\n- probability_party_x_wins\n- nonzero_chance_party_x_wins\n  - depends on: probability_party_x_wins\n- sure_party_x_will_win\n  - depends on: probability_party_x_wins\n<END_CONCEPT_TRACE>\n<END_SCRATCHPAD>",
+  "program_attempts": [
+    {
+      "ok": true,
+      "attempt": 0
+    }
+  ],
+  "program": "var model = function() {\n    // BACKGROUND KNOWLEDGE\n    // The forecaster assigns a subjective probability to Party X winning.\n    // This is a real number between 0 and 1.\n    var probability_party_x_wins = uniform(0, 1);\n\n    // Condition: The forecaster says, \"There's a nonzero chance Party X wins.\"\n    // This means the forecaster assigns probability > 0 to Party X winning.\n    condition(probability_party_x_wins > 0);\n\n    // Query: Are they sure Party X will win?\n    // Being \"sure\" means assigning probability 1.\n    var sure_party_x_will_win = (probability_party_x_wins === 1);\n\n    return {\n        query1: sure_party_x_will_win\n    };\n};\n// Now we run the model and collect an estimate.",
+  "posterior": [
+    {
+      "value": {
+        "query1": false
+      },
+      "prob": 1
+    }
+  ],
+  "p_yes": 0.0,
+  "prediction": "no",
+  "correct": true
+}
